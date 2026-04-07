@@ -10,11 +10,16 @@
 <style>
 :root{--bg:#0a0008;--panel:#140012;--panel2:#1a0018;--panel3:#200020;--red:#cc0000;--red2:#ff2200;--red3:#ff6644;--blood:#8b0000;--gold:#d4a017;--gold2:#f0c040;--green:#2d5a27;--green2:#69f0ae;--text:#e8d8c0;--textdim:#7a6050;--border:#3a0030;--border2:#5a0048;--cyan:#00e5ff;--safe:env(safe-area-inset-bottom,0px);}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
-html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:'Oswald',sans-serif;font-size:16px;overflow:hidden;}
+html,body{width:100%;height:100%;background:#050005;color:var(--text);font-family:'Oswald',sans-serif;font-size:16px;overflow:hidden;}
 body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,transparent 1px,transparent 4px);pointer-events:none;z-index:9997;}
-#root{display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;position:relative;z-index:1;}
+/* Single centred column — works identically on mobile and desktop */
+#root{display:flex;flex-direction:column;width:100%;max-width:540px;height:100dvh;overflow:hidden;position:relative;z-index:1;margin:0 auto;}
 .screen{display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
 .screen.active{display:flex;}
+@media(min-width:600px){
+  body{display:flex;justify-content:center;background:#020002;}
+  #root{border-left:1px solid var(--border2);border-right:1px solid var(--border2);box-shadow:0 0 80px rgba(0,0,0,.9);}
+}
 /* TITLE */
 #screen-title{align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a0015 0%,#0a0008 70%);gap:0;padding:20px;}
 .title-vhs{font-family:'Oswald',sans-serif;font-weight:700;font-size:80px;color:var(--red2);text-shadow:0 0 20px var(--red),4px 4px 0 #440000;letter-spacing:8px;animation:flicker 4s ease-in-out infinite;line-height:0.95;text-align:center;text-transform:uppercase;}
@@ -31,7 +36,7 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
 .btn-green{color:var(--green2);border-color:var(--green2);}
 /* CREATOR */
 #screen-creator{background:var(--bg);}
-.creator-scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;}
+.creator-scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
 .creator-scroll::-webkit-scrollbar{display:none;}
 .creator-section{margin-bottom:20px;}
 .creator-label{font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;color:var(--red2);letter-spacing:2px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;}
@@ -57,7 +62,7 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
 .stat-pill span{color:var(--gold2);}
 /* HUB */
 #screen-hub{background:var(--bg);}
-.hub-scroll{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;}
+.hub-scroll{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
 .hub-scroll::-webkit-scrollbar{display:none;}
 .hub-header{background:var(--panel2);border:2px solid var(--border2);padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
 .hub-killer-icon{font-size:44px;}
@@ -974,11 +979,14 @@ let mapCanvas, mapCtx, mapW, mapH, cellW, cellH;
 function initMap(){
   mapCanvas = $('map-canvas');
   mapCtx = mapCanvas.getContext('2d');
-  const section = $('map-section');
-  mapW = section.clientWidth;
+  // Use getBoundingClientRect on #root for reliable width measurement
+  const root = document.getElementById('root');
+  const rect = root ? root.getBoundingClientRect() : null;
+  mapW = (rect && rect.width > 10) ? Math.floor(rect.width) : Math.min(window.innerWidth, 540);
   mapH = Math.floor(mapW * 0.55);
   mapCanvas.width = mapW;
   mapCanvas.height = mapH;
+  mapCanvas.style.width = '100%';
   mapCanvas.style.height = mapH+'px';
   cellW = Math.floor(mapW / MAP_COLS);
   cellH = Math.floor(mapH / MAP_ROWS);
@@ -1422,7 +1430,7 @@ function populateKillerIdBar(killer){
 }
 
 const G = (()=>{
-  let state = {
+  let state = window.state = {
     phase:'title', killer:null,
     totalBoxOffice:0, totalKills:0, movieCount:0,
     perksOwned:[], lastReview:null, movie:null,
@@ -2178,6 +2186,7 @@ const G = (()=>{
   // Wire up global render functions to real implementations
   renderAllStats = _renderAllStatsInternal;
   renderStatus   = _renderStatusInternal;
+  window._renderMapInternal = _renderMapInternal;
   // renderMap and addLog are already globally scoped
 
   function startMovieFromCast(){
@@ -2187,13 +2196,22 @@ const G = (()=>{
     $('mv-phase').textContent='STALKING';
     _renderAllStatsInternal(m);
     populateKillerIdBar(m.killer);
-    setTimeout(()=>{
+    // Wait for layout to fully settle before measuring canvas width
+    function _startEngine(){
+      const col = document.getElementById('root');
+      const w = col ? col.getBoundingClientRect().width : 0;
+      if(w < 10){
+        // Not laid out yet — retry next frame
+        requestAnimationFrame(_startEngine);
+        return;
+      }
       initMap();
       _renderMapInternal(m);
       addLog(m,'Filming begins. Location: '+m.location.name+'.','story');
       addLog(m,m.victims.length+' victims on location. Break their RESOLVE before you can kill.','warn');
       _tickInterval=setInterval(()=>MV.tick(),60);
-    },100);
+    }
+    requestAnimationFrame(_startEngine);
   }
   return {startGame,goHub,startFirstMovie,startMovie,startMovieFromCast,buyPerk,showHelp,CR,MV};
 })();
@@ -2281,6 +2299,43 @@ function populateKillerIdBar(killer){
 
 var renderAllStats = function(m){};
 var renderStatus   = function(m){};
+
+// ── Resize handler — reinit map if window resizes ──────────────
+window.addEventListener('resize', ()=>{
+  if(window.state && window.state.movie && $('screen-movie') && $('screen-movie').classList.contains('active')){
+    requestAnimationFrame(()=>{
+      initMap();
+      _renderMapInternal(window.state.movie);
+    });
+  }
+});
+
+// ── Desktop keyboard shortcuts ──────────────────────────────────
+document.addEventListener('keydown', e => {
+  const m = window.G && window.G.MV && window.state && window.state.movie;
+  if(!m) return;
+  if(document.querySelector('#ks-wrap.open') || document.querySelector('#se-wrap.open')) return;
+  switch(e.key){
+    case ' ': e.preventDefault(); G.MV.togglePause(); break;
+    case 's': case 'S': G.MV.doSabotage(); break;
+    case 'h': case 'H': G.MV.doHide(); break;
+    case 'ArrowUp':    e.preventDefault(); _nudgeKiller('up'); break;
+    case 'ArrowDown':  e.preventDefault(); _nudgeKiller('down'); break;
+    case 'ArrowLeft':  e.preventDefault(); _nudgeKiller('left'); break;
+    case 'ArrowRight': e.preventDefault(); _nudgeKiller('right'); break;
+  }
+});
+function _nudgeKiller(dir){
+  const m = window.state && window.state.movie; if(!m) return;
+  const cur = m.killer.roomIdx;
+  const col = cur % 4, row = Math.floor(cur / 4);
+  const targets = {up:cur-4, down:cur+4, left:cur-1, right:cur+1};
+  const edgeBlocked = {left: col===0, right: col===3};
+  const target = targets[dir];
+  if(edgeBlocked[dir]) return;
+  if(target < 0 || target >= 12) return;
+  G.MV.tapRoom(target);
+}
 // addLog wired via window._addLog (set inside G)
 function addLog(m,text,type){ if(window._addLog) window._addLog(m,text,type); }
 

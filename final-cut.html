@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FINAL CUT</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0008;--panel:#140012;--panel2:#1a0018;--panel3:#200020;--red:#cc0000;--red2:#ff2200;--red3:#ff6644;--blood:#8b0000;--gold:#d4a017;--gold2:#f0c040;--green:#2d5a27;--green2:#69f0ae;--text:#e8d8c0;--textdim:#7a6050;--border:#3a0030;--border2:#5a0048;--cyan:#00e5ff;--safe:env(safe-area-inset-bottom,0px);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:'Oswald',sans-serif;font-size:16px;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,transparent 1px,transparent 4px);pointer-events:none;z-index:9997;}
+#root{display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden;position:relative;z-index:1;}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+.screen.active{display:flex;}
+/* TITLE */
+#screen-title{align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a0015 0%,#0a0008 70%);gap:0;padding:20px;}
+.title-vhs{font-family:'Oswald',sans-serif;font-weight:700;font-size:80px;color:var(--red2);text-shadow:0 0 20px var(--red),4px 4px 0 #440000;letter-spacing:8px;animation:flicker 4s ease-in-out infinite;line-height:0.95;text-align:center;text-transform:uppercase;}
+@keyframes flicker{0%,95%,100%{opacity:1;transform:none;}96%{opacity:.85;transform:translateX(2px);}97%{opacity:1;transform:translateX(-1px);}}
+.title-sub{font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;color:var(--gold);letter-spacing:8px;margin:4px 0 24px;text-align:center;text-transform:uppercase;}
+.title-tag{font-size:14px;color:var(--textdim);text-align:center;font-style:italic;margin-bottom:28px;line-height:1.8;}
+.vhs-badge{background:var(--red);color:#fff;font-family:'Oswald',sans-serif;font-weight:600;font-size:11px;padding:3px 12px;letter-spacing:4px;margin-bottom:8px;text-transform:uppercase;}
+/* BUTTONS */
+.btn{font-family:'Oswald',sans-serif;font-size:16px;padding:14px 28px;border:2px solid;background:transparent;cursor:pointer;letter-spacing:2px;transition:all .15s;width:100%;max-width:300px;text-align:center;display:block;margin:6px auto;}
+.btn:active{transform:scale(.96);opacity:.75;}
+.btn-red{color:var(--red2);border-color:var(--red2);}
+.btn-gold{color:var(--gold2);border-color:var(--gold);}
+.btn-dim{color:var(--textdim);border-color:var(--border2);}
+.btn-green{color:var(--green2);border-color:var(--green2);}
+/* CREATOR */
+#screen-creator{background:var(--bg);}
+.creator-scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;}
+.creator-scroll::-webkit-scrollbar{display:none;}
+.creator-section{margin-bottom:20px;}
+.creator-label{font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;color:var(--red2);letter-spacing:2px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;}
+.option-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+.option-btn{background:var(--panel);border:2px solid var(--border);padding:10px 8px;cursor:pointer;transition:border-color .15s;text-align:left;}
+.option-btn.selected{border-color:var(--red2);background:rgba(204,0,0,.12);}
+.option-btn:active{opacity:.7;}
+.option-btn-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.option-icon{font-size:22px;flex-shrink:0;}
+.option-name{font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;color:var(--text);display:block;}
+.option-ref{font-size:10px;color:var(--textdim);font-style:italic;}
+.option-quote{font-size:11px;color:var(--textdim);font-style:italic;margin-bottom:5px;line-height:1.4;border-left:2px solid var(--border2);padding-left:6px;}
+.option-mechanic{font-size:11px;color:var(--gold);line-height:1.5;padding:5px 6px;background:rgba(212,160,23,0.07);border:1px solid rgba(212,160,23,0.2);}
+.option-desc{font-size:10px;color:var(--textdim);line-height:1.4;}
+.name-input-wrap{background:var(--panel);border:2px solid var(--border2);padding:12px;}
+.name-input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Oswald',sans-serif;font-size:20px;width:100%;letter-spacing:2px;}
+.name-input::placeholder{color:var(--textdim);}
+.killer-preview{background:var(--panel2);border:2px solid var(--border2);padding:14px;text-align:center;margin-bottom:16px;}
+.killer-preview-icon{font-size:52px;line-height:1;margin-bottom:8px;}
+.killer-preview-name{font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;color:var(--red2);margin-bottom:4px;}
+.killer-preview-stats{font-size:12px;color:var(--textdim);display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.stat-pill{background:var(--panel);border:1px solid var(--border);padding:3px 8px;font-size:11px;}
+.stat-pill span{color:var(--gold2);}
+/* HUB */
+#screen-hub{background:var(--bg);}
+.hub-scroll{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;}
+.hub-scroll::-webkit-scrollbar{display:none;}
+.hub-header{background:var(--panel2);border:2px solid var(--border2);padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.hub-killer-icon{font-size:44px;}
+.hub-killer-name{font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;color:var(--red2);}
+.hub-franchise{font-size:12px;color:var(--textdim);margin-top:2px;}
+.hub-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
+.hub-stat{background:var(--panel);border:1px solid var(--border);padding:8px 4px;text-align:center;}
+.hub-stat-label{font-size:10px;color:var(--textdim);letter-spacing:1px;}
+.hub-stat-value{font-size:20px;color:var(--gold2);font-family:'Oswald',sans-serif;font-weight:700;}
+.section-header{font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;color:var(--red2);letter-spacing:2px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.perk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.perk-card{background:var(--panel);border:2px solid var(--border);padding:10px;position:relative;overflow:hidden;}
+.perk-card.owned{border-color:var(--blood);}
+.perk-card.affordable{border-color:var(--gold);cursor:pointer;}
+.perk-card.affordable:active{opacity:.7;}
+.perk-card.locked{opacity:.45;}
+.perk-icon{font-size:22px;margin-bottom:4px;}
+.perk-name{font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;color:var(--text);}
+.perk-desc{font-size:10px;color:var(--textdim);line-height:1.4;margin-top:2px;}
+.perk-cost{font-size:11px;color:var(--gold2);margin-top:4px;}
+.perk-owned-badge{position:absolute;top:4px;right:4px;font-size:9px;color:var(--red2);font-weight:700;}
+.review-card{background:var(--panel2);border:2px solid var(--border2);padding:14px;margin-bottom:12px;}
+.review-stars{font-size:20px;margin-bottom:6px;}
+.review-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;color:var(--gold2);margin-bottom:6px;}
+.review-text{font-size:13px;color:var(--text);line-height:1.7;font-style:italic;}
+.review-source{font-size:11px;color:var(--textdim);margin-top:6px;}
+/* CAST SCREEN */
+#screen-cast{background:var(--bg);}
+.cast-card{background:var(--panel2);border:2px solid var(--border2);overflow:hidden;animation:cardin .5s cubic-bezier(0.2,0,0,1) both;position:relative;}
+.cast-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),transparent);z-index:1;}
+@keyframes cardin{from{opacity:0;transform:translateY(20px) scale(0.96);}to{opacity:1;transform:none;}}
+.cast-card canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+.cast-card-body{padding:8px 10px 10px;}
+.cast-name{font-weight:700;font-size:15px;color:var(--text);letter-spacing:1px;margin-bottom:1px;text-transform:uppercase;}
+.cast-archetype{font-size:10px;color:var(--textdim);letter-spacing:2px;margin-bottom:6px;text-transform:uppercase;}
+.cast-resolve{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:9px;padding:3px 8px;letter-spacing:2px;margin-bottom:7px;text-transform:uppercase;}
+.cast-quote{font-size:11px;color:var(--textdim);font-style:italic;line-height:1.55;margin-bottom:7px;border-left:2px solid var(--border2);padding-left:7px;}
+.cast-advantage{font-size:11px;color:var(--gold);line-height:1.55;padding:5px 8px;background:rgba(212,160,23,0.08);border:1px solid rgba(212,160,23,0.2);}
+.cast-synergy{font-size:10px;color:#bb88ff;margin-top:5px;line-height:1.55;padding:4px 8px;background:rgba(153,102,204,0.08);border:1px solid rgba(153,102,204,0.25);}
+.cast-instant-kill{font-size:9px;color:#ff1744;font-weight:700;letter-spacing:2px;margin-bottom:5px;padding:2px 6px;background:rgba(255,23,68,0.1);border:1px solid rgba(255,23,68,0.3);display:inline-block;}
+/* MOVIE SCREEN */
+#screen-movie{background:var(--bg);}
+.movie-hud{background:var(--panel);border-bottom:2px solid var(--border2);padding:8px 12px;flex-shrink:0;}
+.movie-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.movie-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;color:var(--red2);text-shadow:0 0 8px rgba(204,0,0,.4);flex:1;}
+.movie-phase-badge{font-size:11px;color:var(--textdim);letter-spacing:1px;background:var(--panel2);border:1px solid var(--border);padding:3px 8px;}
+.resource-strip{display:flex;gap:5px;}
+.res-badge{background:var(--panel2);border:1px solid var(--border);padding:4px 6px;font-size:12px;display:flex;align-items:center;gap:3px;flex:1;justify-content:center;}
+.res-badge .ri{font-size:13px;}
+.res-badge .rv{color:var(--gold2);font-size:13px;}
+.res-badge.danger .rv{color:var(--red2);}
+.killer-status-bar{background:var(--panel2);border-bottom:1px solid var(--border);padding:6px 12px;display:flex;gap:8px;flex-shrink:0;}
+.kstat{flex:1;display:flex;flex-direction:column;gap:2px;}
+.kstat-label{font-size:9px;color:var(--textdim);letter-spacing:1px;}
+.kstat-bar{height:5px;background:var(--border);}
+.kstat-fill{height:100%;transition:width .3s;}
+#map-section{flex-shrink:0;position:relative;}
+#map-canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+#map-tap-layer{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;}
+.room-tap{position:absolute;pointer-events:all;background:transparent;border:none;cursor:pointer;opacity:0;}
+.map-controls{display:flex;gap:6px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
+.map-btn{font-family:'Oswald',sans-serif;font-size:12px;border:1px solid;padding:7px 10px;background:transparent;cursor:pointer;flex:1;text-align:center;letter-spacing:.5px;}
+.map-btn:active{opacity:.6;}
+.map-btn-red{color:var(--red2);border-color:var(--red2);}
+.map-btn-gold{color:var(--gold2);border-color:var(--gold);}
+.map-btn-cyan{color:var(--cyan);border-color:var(--cyan);}
+.map-btn-dim{color:var(--textdim);border-color:var(--border2);}
+.map-btn.paused{background:rgba(0,229,255,.1);}
+.event-log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px;}
+.event-log::-webkit-scrollbar{display:none;}
+.log-entry{font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);line-height:1.6;display:flex;gap:6px;}
+.log-time{color:var(--textdim);flex-shrink:0;font-size:11px;}
+.log-text.info{color:var(--text);}.log-text.kill{color:var(--red3);}.log-text.fear{color:#cc99ff;}.log-text.style{color:var(--gold2);}.log-text.warn{color:var(--gold);}.log-text.story{color:var(--cyan);}.log-text.good{color:var(--green2);}.log-text.bad{color:var(--red2);}
+.victim-strip{background:var(--panel2);border-bottom:2px solid var(--border);padding:6px 12px;flex-shrink:0;}
+.victim-strip-label{font-size:11px;color:var(--textdim);letter-spacing:2px;margin-bottom:4px;}
+.victim-icons{display:flex;gap:8px;flex-wrap:wrap;}
+.victim-token{display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;}
+.victim-token.dead .vi{opacity:.25;filter:grayscale(1);}
+.victim-token.dead::after{content:"†";position:absolute;top:-4px;right:-6px;font-size:10px;color:var(--red);}
+.victim-token.escaped .vi{opacity:.3;}
+.victim-token.escaped::after{content:"💨";position:absolute;top:-4px;right:-6px;font-size:10px;}
+.vi{font-size:26px;line-height:1;}
+.vn{font-size:8px;color:var(--textdim);text-align:center;max-width:36px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+/* KILLER ID BAR */
+#killer-id-bar{background:var(--panel);border-bottom:1px solid var(--border);padding:5px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+#killer-info-panel{display:none;background:var(--panel2);border-bottom:2px solid var(--border2);padding:10px 12px;flex-shrink:0;}
+/* KILL SEQUENCE */
+#ks-wrap{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:5000;display:none;align-items:flex-end;}
+#ks-wrap.open{display:flex;}
+#ks-modal{width:100%;background:var(--panel2);border-top:3px solid var(--red2);padding:18px 16px;padding-bottom:calc(18px + var(--safe));max-height:88dvh;overflow-y:auto;animation:slideup .22s ease;}
+@keyframes slideup{from{transform:translateY(32px);opacity:0;}to{transform:none;opacity:1;}}
+.ks-eyebrow{font-size:10px;color:var(--textdim);letter-spacing:3px;margin-bottom:6px;text-transform:uppercase;}
+.ks-icon{font-size:34px;margin-bottom:8px;display:block;}
+.ks-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:24px;color:var(--red2);margin-bottom:8px;line-height:1.3;}
+.ks-victim-tag{display:inline-flex;flex-direction:column;gap:3px;background:rgba(204,0,0,.15);border:1px solid var(--red);padding:6px 10px;margin-bottom:10px;font-size:13px;color:var(--red3);line-height:1.5;}
+.ks-body{font-size:14px;color:var(--text);line-height:1.9;margin-bottom:10px;}
+.ks-dir-note{background:rgba(212,160,23,.08);border-left:3px solid var(--gold);padding:8px 12px;margin-bottom:14px;font-size:12px;color:var(--gold);font-style:italic;line-height:1.6;}
+.ks-choices{display:flex;flex-direction:column;gap:8px;}
+.ks-choice{background:var(--panel);border:2px solid var(--border2);padding:12px 14px;cursor:pointer;text-align:left;width:100%;transition:border-color .12s;}
+.ks-choice:active{border-color:var(--red2);background:rgba(204,0,0,.1);}
+.ks-choice-label{font-family:'Oswald',sans-serif;font-size:14px;color:var(--text);line-height:1.6;display:block;margin-bottom:3px;}
+.ks-choice-hint{font-size:11px;color:var(--textdim);font-style:italic;}
+.ks-choice-style{font-size:10px;color:var(--red3);margin-top:3px;letter-spacing:1px;}
+.ks-outcome{background:var(--panel3);border:2px solid var(--blood);padding:14px;margin-top:10px;text-align:center;}
+.ks-outcome-icon{font-size:40px;margin-bottom:8px;}
+.ks-outcome-text{font-family:'Oswald',sans-serif;font-weight:700;font-size:20px;margin-bottom:6px;}
+.ks-outcome-sub{font-size:13px;color:var(--textdim);line-height:1.6;}
+.ks-continue-btn{margin-top:12px;width:100%;font-family:'Oswald',sans-serif;font-size:15px;padding:12px;border:2px solid var(--red2);background:transparent;color:var(--red2);cursor:pointer;letter-spacing:1px;}
+.ks-continue-btn:active{background:rgba(204,0,0,.15);}
+/* STORY EVENT */
+#se-wrap{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:4900;display:none;align-items:flex-end;}
+#se-wrap.open{display:flex;}
+#se-modal{width:100%;background:var(--panel);border-top:3px solid var(--cyan);padding:18px 16px;padding-bottom:calc(18px + var(--safe));max-height:85dvh;overflow-y:auto;animation:slideup .22s ease;}
+#se-modal.reveal-mode{background:#060410;border-top:3px solid var(--gold);}
+#se-modal.reveal-mode .se-title{color:var(--gold2);text-shadow:0 0 16px var(--gold);}
+#se-modal.reveal-mode .se-eyebrow{color:var(--gold);}
+.se-eyebrow{font-size:10px;color:var(--cyan);letter-spacing:3px;margin-bottom:6px;}
+.se-icon{font-size:40px;margin-bottom:8px;display:block;}
+.se-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;color:var(--cyan);margin-bottom:8px;line-height:1.3;text-shadow:0 0 10px var(--cyan);}
+.se-trigger{font-size:11px;color:var(--textdim);font-style:italic;margin-bottom:10px;padding:6px 10px;background:rgba(0,229,255,0.06);border-left:2px solid var(--cyan);line-height:1.6;}
+.se-body{font-size:14px;color:var(--text);line-height:1.9;margin-bottom:14px;white-space:pre-line;}
+.se-choices{display:flex;flex-direction:column;gap:8px;}
+.se-choice{background:var(--panel2);border:2px solid var(--border2);padding:12px 14px;cursor:pointer;text-align:left;width:100%;}
+.se-choice:active{border-color:var(--cyan);}
+.se-choice-label{font-family:'Oswald',sans-serif;font-size:14px;color:var(--text);line-height:1.6;display:block;margin-bottom:3px;}
+.se-choice-hint{font-size:11px;color:var(--textdim);font-style:italic;}
+/* RESULT */
+.result-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at top,#1a0010 0%,#0a0008 60%);}
+.result-wrap::-webkit-scrollbar{display:none;}
+.result-movie-title{font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;color:var(--red2);text-shadow:0 0 16px var(--red);margin-bottom:4px;text-align:center;}
+.result-tagline{font-size:13px;color:var(--textdim);font-style:italic;text-align:center;margin-bottom:16px;}
+.result-poster{font-size:60px;text-align:center;margin:8px 0 16px;}
+.result-score-box{background:var(--panel2);border:2px solid var(--border2);padding:14px;text-align:center;margin-bottom:12px;}
+.result-score-label{font-size:11px;color:var(--textdim);letter-spacing:3px;margin-bottom:4px;}
+.result-score-val{font-family:'Oswald',sans-serif;font-weight:700;font-size:52px;color:var(--gold2);text-shadow:0 0 16px var(--gold);line-height:1;}
+.result-score-sub{font-size:12px;color:var(--textdim);margin-top:4px;}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.result-stat{background:var(--panel);border:1px solid var(--border);padding:10px;text-align:center;}
+.result-stat-label{font-size:10px;color:var(--textdim);letter-spacing:1px;}
+.result-stat-value{font-size:22px;color:var(--text);font-family:'Oswald',sans-serif;font-weight:700;}
+.result-review{background:var(--panel2);border:1px solid var(--border2);padding:14px;margin-bottom:12px;}
+.result-review-head{font-family:'Oswald',sans-serif;font-weight:700;font-size:16px;color:var(--gold2);margin-bottom:6px;}
+.result-review-text{font-size:13px;color:var(--text);line-height:1.8;font-style:italic;}
+.result-review-sig{font-size:11px;color:var(--textdim);margin-top:6px;}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--panel2);border:2px solid var(--red);padding:9px 16px;font-size:13px;color:var(--red2);z-index:9000;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;font-family:'Oswald',sans-serif;letter-spacing:2px;max-width:90vw;text-align:center;}
+#toast.show{opacity:1;}
+.blood-flash{position:fixed;inset:0;background:rgba(139,0,0,.35);pointer-events:none;z-index:8500;display:none;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes bflash{0%{opacity:1;}100%{opacity:0;}}
+</style>
+</head>
+<body>
+<div id="root">
+<div id="screen-title" class="screen active">
+  <div style="font-size:32px;margin-bottom:4px;">🩸</div>
+  <div class="vhs-badge">VHS PRESENTS</div>
+  <div class="title-vhs">FINAL<br>CUT</div>
+  <div class="title-sub">A SLASHER MANAGEMENT GAME</div>
+  <div class="title-tag">"Just when you thought it was safe to go back to the franchise..."<br><br>You are the killer. Stalk. Break them. Become legend.</div>
+  <button class="btn btn-red" onclick="G.startGame()">NEW FRANCHISE</button>
+  <button class="btn btn-dim" onclick="G.showHelp()">? HOW TO PLAY</button>
+</div>
+<div id="screen-creator" class="screen">
+  <div style="background:var(--panel);border-bottom:2px solid var(--border2);padding:12px 16px;flex-shrink:0;display:flex;align-items:center;gap:12px;">
+    <button onclick="SS('title')" style="background:none;border:none;color:var(--textdim);font-size:22px;cursor:pointer;">&#8592;</button>
+    <span style="font-family:'Oswald',sans-serif;font-weight:700;font-size:20px;color:var(--red2);">CREATE YOUR KILLER</span>
+  </div>
+  <div class="creator-scroll">
+    <div class="killer-preview"><div class="killer-preview-icon" id="prev-icon">🎭</div><div class="killer-preview-name" id="prev-name">???</div><div class="killer-preview-stats" id="prev-stats"></div></div>
+    <div class="creator-section"><div class="creator-label">YOUR ALIAS</div><div class="name-input-wrap"><input class="name-input" id="killer-name" placeholder="THE UNSPEAKABLE" maxlength="24" oninput="G.CR.setName(this.value)"></div></div>
+    <div class="creator-section"><div class="creator-label">ARCHETYPE — base stats + unique kill options</div><div class="option-grid" id="arc-grid"></div></div>
+    <div class="creator-section"><div class="creator-label">WEAPON — kill chance, noise &amp; style scoring</div><div class="option-grid" id="wpn-grid"></div></div>
+    <div class="creator-section"><div class="creator-label">GIMMICK — always-active map or sequence ability</div><div class="option-grid" id="gmk-grid"></div></div>
+    <button class="btn btn-red" onclick="G.startFirstMovie()" style="margin-bottom:30px;">ACTION!</button>
+  </div>
+</div>
+<div id="screen-hub" class="screen">
+  <div style="background:var(--panel);border-bottom:2px solid var(--border2);padding:12px 16px;flex-shrink:0;"><div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;color:var(--red2);">THE FRANCHISE</div></div>
+  <div class="hub-scroll"><div id="hub-review"></div><div class="hub-header" id="hub-header"></div><div class="hub-stats-row" id="hub-stats"></div><div class="section-header">UPGRADE TREE</div><div class="perk-grid" id="perk-grid"></div><div id="hub-next"></div></div>
+</div>
+<div id="screen-cast" class="screen">
+  <!-- VHS intro banner -->
+  <div id="cast-vhs-banner" style="background:#0a0008;border-bottom:3px solid var(--red);padding:0 16px;flex-shrink:0;overflow:hidden;transition:max-height .6s ease;max-height:140px;">
+    <div style="padding:10px 0 4px;">
+      <div style="font-size:10px;color:var(--textdim);letter-spacing:5px;margin-bottom:4px;">VHS PRESENTS</div>
+      <div id="cast-movie-title" style="font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;color:var(--red2);text-shadow:0 0 12px var(--red);letter-spacing:2px;line-height:1.1;"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap;">
+        <div id="cast-location-icon" style="font-size:18px;"></div>
+        <div>
+          <div id="cast-location-name" style="font-size:12px;color:var(--gold);font-weight:600;letter-spacing:2px;"></div>
+          <div id="cast-location-sub" style="font-size:11px;color:var(--textdim);font-style:italic;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Cast header bar -->
+  <div style="background:var(--panel2);border-bottom:1px solid var(--border);padding:7px 16px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="width:6px;height:6px;background:var(--red2);animation:blink 1s steps(1) infinite;"></div>
+      <div style="font-size:11px;color:var(--textdim);letter-spacing:3px;text-transform:uppercase;">Meet the Cast</div>
+    </div>
+    <div id="cast-count" style="font-size:11px;color:var(--gold);letter-spacing:1px;"></div>
+  </div>
+  <!-- Cast grid -->
+  <div id="cast-scroll" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 0;">
+    <div id="cast-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px;"></div>
+  </div>
+  <!-- Roll camera bar -->
+  <div style="padding:10px 12px;padding-bottom:calc(10px + var(--safe));background:var(--panel);border-top:2px solid var(--border2);flex-shrink:0;">
+    <div id="cast-killer-strip" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:7px 10px;background:var(--panel2);border:1px solid var(--border2);">
+      <span id="cast-killer-icon" style="font-size:20px;"></span>
+      <div>
+        <div id="cast-killer-name" style="font-size:13px;color:var(--red2);font-weight:700;letter-spacing:1px;"></div>
+        <div id="cast-killer-loadout" style="font-size:10px;color:var(--textdim);margin-top:1px;"></div>
+      </div>
+      <div style="margin-left:auto;font-size:10px;color:var(--textdim);text-align:right;line-height:1.5;" id="cast-strategy-hint"></div>
+    </div>
+    <button class="btn btn-red" onclick="G.startMovieFromCast()" style="margin:0;max-width:100%;font-size:17px;padding:14px;letter-spacing:4px;width:100%;">ROLL CAMERA</button>
+  </div>
+</div>
+<div id="screen-movie" class="screen">
+  <div class="movie-hud">
+    <div class="movie-title-row"><div class="movie-title" id="mv-title">BLOOD LAKE</div><div class="movie-phase-badge" id="mv-phase">STALKING</div></div>
+    <div class="resource-strip">
+      <div class="res-badge"><span class="ri">🩸</span><span class="rv" id="rv-kills">0</span></div>
+      <div class="res-badge"><span class="ri">⭐</span><span class="rv" id="rv-style">0</span></div>
+      <div class="res-badge"><span class="ri">😱</span><span class="rv" id="rv-fear">0</span></div>
+      <div class="res-badge" id="rv-time-badge"><span class="ri">⏱</span><span class="rv" id="rv-time">0:00</span></div>
+    </div>
+  </div>
+  <div class="killer-status-bar">
+    <div class="kstat"><div class="kstat-label">STAMINA</div><div class="kstat-bar"><div class="kstat-fill" id="bar-stamina" style="background:#ff6644;width:100%;"></div></div></div>
+    <div class="kstat"><div class="kstat-label">SHADOW</div><div class="kstat-bar"><div class="kstat-fill" id="bar-shadow" style="background:#9966cc;width:80%;"></div></div></div>
+    <div class="kstat"><div class="kstat-label">NOISE</div><div class="kstat-bar"><div class="kstat-fill" id="bar-noise" style="background:#ffab00;width:0%;"></div></div></div>
+  </div>
+  <div id="killer-id-bar">
+    <span id="kib-icon" style="font-size:16px;"></span>
+    <span id="kib-archetype" style="font-size:11px;color:var(--red3);font-weight:700;letter-spacing:1px;"></span>
+    <span style="color:var(--border2);font-size:10px;">·</span>
+    <span id="kib-weapon" style="font-size:11px;color:var(--gold);"></span>
+    <span style="color:var(--border2);font-size:10px;">·</span>
+    <span id="kib-gimmick" style="font-size:11px;color:#9966cc;"></span>
+    <button onclick="toggleKillerInfo()" style="margin-left:auto;background:none;border:1px solid var(--border2);color:var(--textdim);font-size:10px;padding:2px 8px;cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:1px;">STATS</button>
+  </div>
+  <div id="killer-info-panel"><div id="kip-content" style="font-size:12px;color:var(--text);line-height:1.8;"></div></div>
+  <div class="victim-strip">
+    <div class="victim-strip-label">CAST — small bar = resolve</div>
+    <div class="victim-icons" id="victim-icons"></div>
+  </div>
+  <div id="map-section"><canvas id="map-canvas"></canvas><div id="map-tap-layer"></div></div>
+  <div class="map-controls">
+    <button class="map-btn map-btn-cyan" id="btn-pause" onclick="G.MV.togglePause()">PAUSE</button>
+    <button class="map-btn map-btn-red" onclick="G.MV.doSabotage()">SABOTAGE</button>
+    <button class="map-btn map-btn-gold" onclick="G.MV.doHide()">HIDE</button>
+    <button class="map-btn map-btn-dim" onclick="G.MV.endMovie()">CUT</button>
+  </div>
+  <div class="event-log" id="event-log"></div>
+</div>
+<div id="screen-result" class="screen"><div class="result-wrap" id="result-wrap"></div></div>
+</div>
+<div id="ks-wrap"><div id="ks-modal">
+  <div class="ks-eyebrow" id="ks-eyebrow">ATTACK SEQUENCE</div>
+  <span class="ks-icon" id="ks-icon">🔪</span>
+  <div class="ks-title" id="ks-title"></div>
+  <div class="ks-victim-tag" id="ks-victim-tag"></div>
+  <div class="ks-body" id="ks-body"></div>
+  <div class="ks-dir-note" id="ks-dir-note"></div>
+  <div class="ks-choices" id="ks-choices"></div>
+  <div id="ks-outcome" style="display:none;"></div>
+</div></div>
+<div id="se-wrap"><div id="se-modal">
+  <div class="se-eyebrow" id="se-eyebrow">STORY EVENT</div>
+  <span class="se-icon" id="se-icon">📡</span>
+  <div class="se-title" id="se-title"></div>
+  <div class="se-trigger" id="se-trigger"></div>
+  <div class="se-body" id="se-body"></div>
+  <div class="se-choices" id="se-choices"></div>
+</div></div>
+<div id="toast"></div>
+<div class="blood-flash" id="bflash"></div>
+<script>
+
+'use strict';
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const SS = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('screen-'+id).classList.add('active'); };
+const pick = arr => arr&&arr.length ? arr[Math.floor(Math.random()*arr.length)] : null;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+let _toastTimer;
+function toast(msg,col='var(--red2)'){
+  const t=$('toast'); t.textContent=msg; t.style.color=col; t.classList.add('show');
+  clearTimeout(_toastTimer); _toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function bloodFlash(){ const f=$('bflash'); f.style.cssText='display:block;animation:none;'; void f.offsetWidth; f.style.animation='bflash .5s ease forwards'; setTimeout(()=>f.style.display='none',500); }
+
+// ═══════════════════════════════════════════════════════════════
+// STATIC DATA
+// ═══════════════════════════════════════════════════════════════
+const ARCHETYPES = [
+  {id:'masked', name:'THE MASKED ONE', icon:'🎭',
+   ref:'(Friday the 13th / Halloween)',
+   quote:'"Has never once jogged. Has never needed to."',
+   mechanic:'High Stealth — victims do not react until you are adjacent. Kill rolls have a -10% difficulty penalty.',
+   stats:{stealth:9,power:7,fear:6,speed:4}},
+  {id:'dream',  name:'DREAM DEMON',   icon:'👻',
+   ref:'(A Nightmare on Elm Street)',
+   quote:'"Tried therapy. The therapist did not make it."',
+   mechanic:'High Fear — each kill generates +2 bonus Fear. Unlocks nightmare-themed kill sequence options.',
+   stats:{stealth:6,power:6,fear:9,speed:7}},
+  {id:'woods',  name:'BACKWOODS TERROR', icon:'🪓',
+   ref:'(The Texas Chain Saw Massacre)',
+   quote:'"Just protecting the property. And the family. Mostly the property."',
+   mechanic:'High Power — kill rolls get a flat +15% success bonus. Chainsaw weapon costs no noise penalty.',
+   stats:{stealth:4,power:9,fear:7,speed:6}},
+  {id:'slick',  name:'THE SLICK ONE',  icon:'🕶️',
+   ref:'(Scream / Urban Legend)',
+   quote:'"Has a witty one-liner for every situation. Critics love it."',
+   mechanic:'High Speed — movement costs -30% Stamina. Unlocks dialogue-based kill options with extra Style.',
+   stats:{stealth:7,power:6,fear:7,speed:8}},
+];
+const WEAPONS = [
+  {id:'machete',  name:'MACHETE',     icon:'🔪',
+   ref:'Friday the 13th',
+   desc:'The classic. Reliable. Lake-tested, critic-approved.',
+   mechanic:'+18% kill chance · Silent movement · The genre standard',
+   killBonus:3, noiseAdd:0},
+  {id:'chainsaw', name:'CHAINSAW',    icon:'⚙️',
+   ref:'Texas Chain Saw',
+   desc:'Loud. Messy. Perfect for open spaces and family values.',
+   mechanic:'+24% kill chance · +40 Noise/move · Victims flee on sound alone',
+   killBonus:4, noiseAdd:40},
+  {id:'hook',     name:'MEAT HOOK',   icon:'🪝',
+   ref:'Candyman / House of 1000 Corpses',
+   desc:'Old school. Your grandfather would approve.',
+   mechanic:'+6% kill chance · +2 Style/kill · +10 Noise/move',
+   killBonus:1, styleBonus:2, noiseAdd:10},
+  {id:'glove',    name:'RAZOR GLOVE', icon:'🫳',
+   ref:'A Nightmare on Elm Street',
+   desc:'Fashionable AND functional. Very avant-garde.',
+   mechanic:'+6% kill chance · +2 Fear/kill · Low noise · Unlocks dream sequences',
+   killBonus:1, fearBonus:2, noiseAdd:5},
+  {id:'hands',    name:'BARE HANDS',  icon:'✊',
+   ref:'Michael Myers / No Mercy',
+   desc:'Economical. Environmentally friendly. Extremely personal.',
+   mechanic:'+3 Style/kill · Silent · Lowest kill chance — highest artistic merit',
+   killBonus:0, styleBonus:3, noiseAdd:0},
+  {id:'pitch',    name:'PITCHFORK',   icon:'🌾',
+   ref:'Children of the Corn / Sleepwalkers',
+   desc:'Rural charm. The critics love authenticity.',
+   mechanic:'+6% kill chance · +2 Style/kill · +15 Noise/move · Unlocks rural event options',
+   killBonus:1, styleBonus:2, noiseAdd:15},
+];
+const GIMMICKS = [
+  {id:'teleport', name:'TELEPORTER',   icon:'🌀',
+   ref:'Jason Voorhees / Michael Myers',
+   desc:'Already there. Never explained by the screenplay.',
+   mechanic:'MAP: Tap ANY room to move there instantly — adjacency ignored. Costs 20 Stamina.',
+   mapEffect:'teleport'},
+  {id:'unkill',   name:'UNKILLABLE',   icon:'💀',
+   ref:'Halloween II / Friday Part 6',
+   desc:"Shot six times. Still standing. Dry cleaning bill is enormous.",
+   mechanic:'MAP: One failed kill per movie auto-succeeds instead of victim escaping.',
+   mapEffect:'revive'},
+  {id:'silent',   name:'DEAD SILENT',  icon:'🤫',
+   ref:'Halloween (original)',
+   desc:'You breathe wrong and still make no sound. Physically inexplicable.',
+   mechanic:'MAP: Movement NEVER raises Noise. Victims cannot hear you approach.',
+   mapEffect:'no_noise'},
+  {id:'slow',     name:'SLOW WALK',    icon:'🚶',
+   ref:'Michael Myers / The Shape',
+   desc:'Never runs. Always arrives. Deeply, cosmically unsettling.',
+   mechanic:'MAP: Each tick passively adds Fear. Victims who see you freeze instead of flee.',
+   mapEffect:'fear_aura'},
+  {id:'theme',    name:'THEME MUSIC',  icon:'🎵',
+   ref:'Halloween theme / Friday the 13th ki-ki-ki',
+   desc:'Da-dum. Da-dum. They can hear it. They stay anyway.',
+   mechanic:'MAP: First room entry each movie triggers a +5 Fear burst across all victims.',
+   mapEffect:'reveal_fear'},
+  {id:'copycat',  name:'COPYCAT',      icon:'🎪',
+   ref:'Scream / Urban Legend',
+   desc:'Reads the victim playbooks. Exploits every trope against them.',
+   mechanic:'SEQUENCE: +3 Style whenever a choice text references the victim archetype trope.',
+   mapEffect:'predict'},
+];
+const LOCATIONS = [
+  {name:'BLOOD LAKE CAMP',       icon:'🏕️', sub:'Where fun goes to die',          rooms:buildRooms('camp')},
+  {name:'WHISPERING PINES MANOR',icon:'🏚️', sub:'Est. 1884 — several tragedies',  rooms:buildRooms('manor')},
+  {name:'VALLEY RIDGE HIGH',     icon:'🏫', sub:"School is out. Permanently.",      rooms:buildRooms('school')},
+  {name:'PARADISE FALLS MALL',   icon:'🛒', sub:'Everything must go',              rooms:buildRooms('mall')},
+  {name:"DR. HACKMAN'S HOSPITAL",icon:'🏥', sub:'Do not resuscitate',              rooms:buildRooms('hospital')},
+  {name:'DEAD END DRIVE-IN',     icon:'🚗', sub:'Last picture show',               rooms:buildRooms('drive_in')},
+];
+
+// 4×3 grid of rooms, each with type, name, lighting, connections
+function buildRooms(locType){
+  const templates = {
+    camp:     [['woods','woods','lake','dock'],['cabin_a','path','cabin_b','woods'],['toolshed','generator','boathouse','beach']],
+    manor:    [['attic','hall_up','library','master'],['landing','stairs','study','closet'],['foyer','kitchen','basement','cellar']],
+    school:   [['gym','hallway_a','cafeteria','roof'],['classroom','locker','lab','office'],['boiler','hallway_b','bathroom','parking']],
+    mall:     [['food_court','store_a','arcade','roof'],['corridor','escalator','store_b','storage'],['parking','security','restroom','loading']],
+    hospital: [['or','hallway_a','icu','roof'],['nurses','elevator','morgue','storage'],['lobby','hallway_b','pharmacy','basement']],
+    drive_in: [['projection','concession','lot_a','lot_b'],['office','path','screen','woods'],['bathroom','storage','lot_c','exit']],
+  };
+  const roomNames = {
+    woods:'WOODS',lake:'LAKE',dock:'DOCK',cabin_a:'CABIN A',path:'PATH',cabin_b:'CABIN B',toolshed:'TOOL SHED',generator:'GENERATOR',boathouse:'BOATHOUSE',beach:'BEACH',
+    attic:'ATTIC',hall_up:'UPPER HALL',library:'LIBRARY',master:'MASTER ROOM',landing:'LANDING',stairs:'STAIRS',study:'STUDY',closet:'CLOSET',foyer:'FOYER',kitchen:'KITCHEN',basement:'BASEMENT',cellar:'CELLAR',
+    gym:'GYM',hallway_a:'HALLWAY',cafeteria:'CAFETERIA',roof:'ROOF',classroom:'CLASSROOM',locker:'LOCKER ROOM',lab:'LAB',office:'OFFICE',boiler:'BOILER ROOM',hallway_b:'BACK HALL',bathroom:'BATHROOM',parking:'PARKING',
+    food_court:'FOOD COURT',store_a:'STORE A',arcade:'ARCADE',corridor:'CORRIDOR',escalator:'ESCALATOR',store_b:'STORE B',storage:'STORAGE',security:'SECURITY',restroom:'RESTROOM',loading:'LOADING DOCK',
+    or:'SURGERY',hallway_a:'HALLWAY',icu:'ICU',nurses:'NURSES STN',elevator:'ELEVATOR',morgue:'MORGUE',lobby:'LOBBY',hallway_b:'BACK HALL',pharmacy:'PHARMACY',
+    projection:'PROJECTION',concession:'CONCESSION',lot_a:'LOT A',lot_b:'LOT B',office:'OFFICE',screen:'SCREEN',lot_c:'LOT C',exit:'EXIT',
+  };
+  const darkRooms = new Set(['basement','cellar','attic','closet','boiler','storage','woods','dock','boathouse','morgue','loading','lot_c','woods']);
+  const exitRooms = new Set(['dock','beach','parking','exit','lot_c','lobby']);
+  const utilRooms = new Set(['generator','toolshed','security','projection','pharmacy','elevator','boiler']);
+  const grid = templates[locType] || templates['camp'];
+  const rooms = [];
+  for(let row=0;row<3;row++){
+    for(let col=0;col<4;col++){
+      const id = grid[row][col];
+      rooms.push({
+        idx: row*4+col, id, row, col,
+        name: roomNames[id]||id.toUpperCase().replace('_',' '),
+        dark: darkRooms.has(id),
+        isExit: exitRooms.has(id),
+        isUtil: utilRooms.has(id),
+        sabotaged: false,
+        hasBody: false,
+        bodyFoundBy: null,
+      });
+    }
+  }
+  return rooms;
+}
+
+const VICTIM_TEMPLATES = [
+  {id:'stoner',name:'BUD',icon:'🍃',archetypeName:'The Stoner',resolveVal:1,resolveTier:'DEAD MEAT',resolveColor:'#8b0000',hp:2,speed:0.6,traits:['oblivious','instant_kill'],fgPotential:1,advantage:'Never reacts to anything. Instant kill always available regardless of Fear.',palette:{skin:'#d4915a',hair:'#5a3a1a',shirt:'#2d5a1a',pants:'#3a2a0a',detail:'#4a8a2a'},bodyShape:'slouch',castQuote:'"Did you guys hear that? ...whatever."',killerSynergy:{silent:'Absolute silence around him anyway.',slow:'He did not notice you standing there for 10 minutes.'}},
+  {id:'oblivious',name:'BRENDA',icon:'🎧',archetypeName:'The Oblivious One',resolveVal:1,resolveTier:'DEAD MEAT',resolveColor:'#8b0000',hp:2,speed:0.9,traits:['oblivious','headphones','instant_kill'],fgPotential:1,advantage:'Headphones in. Cannot hear anything. Instant kill always available.',palette:{skin:'#c8854a',hair:'#1a1a2a',shirt:'#cc0088',pants:'#1a1a3a',detail:'#ff44cc'},bodyShape:'normal',castQuote:'"WHAT? SORRY I CANNOT HEAR YOU."',killerSynergy:{theme:'Her headphones blocked your theme music.',copycat:'She has no idea what tropes are.'}},
+  {id:'comic',name:'DIRTBAG',icon:'🤡',archetypeName:'The Comic Relief',resolveVal:2,resolveTier:'DEAD MEAT',resolveColor:'#8b0000',hp:2,speed:0.7,traits:['oblivious','funny','one_great_scene'],fgPotential:2,advantage:'Let him have his moment first. Killing him mid-bit gives +4 Style bonus.',palette:{skin:'#d4a07a',hair:'#8b4513',shirt:'#cc6600',pants:'#4a3010',detail:'#ffaa00'},bodyShape:'stocky',castQuote:'"I have a very bad feeling about this. Also, anyone want a sandwich?"',killerSynergy:{slick:'His one-liner will be better than yours.',masked:'He thought you were a decoration for 20 minutes.'}},
+  {id:'influencer',name:'KYLIE',icon:'📱',archetypeName:'The Influencer',resolveVal:2,resolveTier:'DEAD MEAT',resolveColor:'#8b0000',hp:2,speed:1.0,traits:['livestreaming','loud','self_absorbed'],fgPotential:2,advantage:'Livestreaming. Slick killer can play to camera for +3 Style. Each kill raises external threat faster.',palette:{skin:'#f0c090',hair:'#ffdd00',shirt:'#ff88cc',pants:'#cc4488',detail:'#ffffff'},bodyShape:'normal',castQuote:'"Oh my GOD you guys, something is literally happening right now—"',killerSynergy:{slick:'She will make you famous. Play to the camera.',dream:'Her engagement is off the charts.'}},
+  {id:'party',name:'AMBER',icon:'🍾',archetypeName:'The Party Girl',resolveVal:2,resolveTier:'SHAKEN',resolveColor:'#cc4400',hp:2,speed:1.0,traits:['loud','ignores_warnings','wanders_alone'],fgPotential:4,advantage:'Wanders off alone at night. Self-isolates. One scare breaks her.',palette:{skin:'#f0a870',hair:'#ffaa00',shirt:'#ff2266',pants:'#880033',detail:'#ff88aa'},bodyShape:'normal',castQuote:'"You guys are SO paranoid. I will be RIGHT BACK."',killerSynergy:{teleport:'Already at the bathroom.',theme:'First room entry. She heard the music. She stayed anyway.'}},
+  {id:'romantic',name:'TROY',icon:'💐',archetypeName:'The Romantic',resolveVal:2,resolveTier:'SHAKEN',resolveColor:'#cc4400',hp:2,speed:0.8,traits:['distracted','sneaks_off','love_struck'],fgPotential:3,advantage:'Sneaks off alone mid-movie. Self-isolates. Theme Music fires instantly in his room.',palette:{skin:'#c8854a',hair:'#3a1a00',shirt:'#cc3300',pants:'#221100',detail:'#ff6644'},bodyShape:'normal',castQuote:'"Meet me by the lake in ten minutes. Do not tell anyone."',killerSynergy:{theme:'He thought the music was romantic.',slow:'You walked toward him. He thought you were someone else.'}},
+  {id:'couple',name:'BRAD + AMB',icon:'💑',archetypeName:'The Couple',resolveVal:2,resolveTier:'SHAKEN',resolveColor:'#cc4400',hp:3,speed:0.9,traits:['paired','distracted','separation_breaks_both'],fgPotential:3,advantage:'Always move together. Separating breaks BOTH Resolves simultaneously. Chainsaw herds them for instant kill.',palette:{skin:'#d4915a',hair:'#2a1a08',shirt:'#336699',pants:'#1a2a44',detail:'#ff9966'},bodyShape:'pair',castQuote:'"Let us go somewhere more private." "There is a killer out there!" "So?"',killerSynergy:{chainsaw:'Noise herds them together.',copycat:'Classic trope. Classic outcome.'}},
+  {id:'overachiever',name:'PRIYA',icon:'📋',archetypeName:'The Overachiever',resolveVal:3,resolveTier:'SHAKEN',resolveColor:'#cc4400',hp:2,speed:1.1,traits:['problem_solver','restores_power','barricades'],fgPotential:6,advantage:'Actively works against you. Attempts to restore power and barricade exits. Sabotage her plans to break Resolve fast.',palette:{skin:'#8B6050',hair:'#1a0800',shirt:'#553388',pants:'#221133',detail:'#aa66ff'},bodyShape:'normal',castQuote:'"Okay. Everyone calm down. I have a plan. Listen to the plan."',killerSynergy:{silent:'She cannot hear you dismantling her barricade.',unkill:'She has a plan for that too. It does not work.'}},
+  {id:'nerd',name:'DWEEB',icon:'🤓',archetypeName:'The Nerd',resolveVal:3,resolveTier:'STUBBORN',resolveColor:'#888800',hp:2,speed:0.8,traits:['rules_aware','warns_others','horror_literate'],fgPotential:7,advantage:'Knows horror rules. Warns others — reduces Fear drain by 30% in adjacent rooms. Must be silenced early.',palette:{skin:'#e8c090',hair:'#3a2a10',shirt:'#226644',pants:'#112233',detail:'#44cc88'},bodyShape:'thin',castQuote:'"According to every precedent, we should not split up. We should leave. Right now."',killerSynergy:{masked:'Your stealth negates his early warning.',copycat:'His genre knowledge is your roadmap.'}},
+  {id:'skeptic',name:'MARCUS',icon:'🙄',archetypeName:'The Skeptic',resolveVal:3,resolveTier:'STUBBORN',resolveColor:'#888800',hp:3,speed:1.0,traits:['disbelieves','suppresses_fear','dies_mid_argument'],fgPotential:6,advantage:'Suppresses Fear — reduces Fear effectiveness in his room by 40%. Must be isolated.',palette:{skin:'#b07040',hair:'#1a1a1a',shirt:'#334433',pants:'#1a2a1a',detail:'#66aa66'},bodyShape:'stocky',castQuote:'"There is a rational explanation for all of this and I am going to find— oh. Oh no."',killerSynergy:{slow:'Your slow walk defies his rational framework.',dream:'He cannot rationalise this. His Resolve shatters.'}},
+  {id:'athlete',name:'JORDAN',icon:'🏃',archetypeName:'The Athlete',resolveVal:3,resolveTier:'STUBBORN',resolveColor:'#888800',hp:3,speed:1.5,traits:['fast','brave','hard_to_corner'],fgPotential:5,advantage:'Extremely fast. Will outrun you in open rooms. Requires Slow Walk gimmick or cornering in a dark room.',palette:{skin:'#8B5a2a',hair:'#1a1a00',shirt:'#0055cc',pants:'#003388',detail:'#88aaff'},bodyShape:'athletic',castQuote:'"I am going to run for help. I will be back in ten minutes." (They do not come back in ten minutes.)',killerSynergy:{slow:'Your slow walk is cosmically faster than her sprint.',teleport:'Already at the exit.'}},
+  {id:'outsider',name:'DEX',icon:'🎸',archetypeName:'The Outsider',resolveVal:3,resolveTier:'STUBBORN',resolveColor:'#888800',hp:3,speed:1.0,traits:['loner','distrustful','will_not_group'],fgPotential:7,advantage:'Refuses to group up — isolated by nature. But also does not warn anyone or listen to warnings.',palette:{skin:'#9a7050',hair:'#1a0a0a',shirt:'#1a1a1a',pants:'#0a0a0a',detail:'#cc3300'},bodyShape:'lean',castQuote:'"I am fine on my own. I have my own plan." (He does not have a plan.)',killerSynergy:{slick:'He respects the craft.',masked:'Your silence resonates with him.'}},
+  {id:'jock',name:'CHAD',icon:'🏈',archetypeName:'The Jock',resolveVal:5,resolveTier:'FIGHTER',resolveColor:'#4488ff',hp:4,speed:1.2,traits:['brave','loud','rallies_others'],fgPotential:4,advantage:'Rallies survivors. Each tick he is alive in a group gives others +1 Resolve. Must be first priority.',palette:{skin:'#d4915a',hair:'#8B4513',shirt:'#cc2200',pants:'#221100',detail:'#ffaa00'},bodyShape:'broad',castQuote:'"We stick together. Nobody splits up. Got it? Good. Now let us go check the basement."',killerSynergy:{woods:'His bravery bonus is negated by your power stat.',silent:'He cannot rally against a threat he cannot confirm exists.'}},
+  {id:'local',name:'RUTH',icon:'🔦',archetypeName:'The Wise Local',resolveVal:5,resolveTier:'FIGHTER',resolveColor:'#4488ff',hp:3,speed:0.7,traits:['knows_layout','warns_precisely','creates_shortcuts'],fgPotential:5,advantage:'Knows the location. Creates shortcuts for victims and delays exits closing. Her warnings are specific and accurate.',palette:{skin:'#b08060',hair:'#888888',shirt:'#445544',pants:'#223322',detail:'#88aa88'},bodyShape:'stocky',castQuote:'"I have lived here forty years. I know what happens in this place. Listen to me RIGHT NOW."',killerSynergy:{woods:'You also know this layout. Better.',masked:'She remembers seeing something here before.'}},
+  {id:'veteran',name:'SARGE',icon:'🪖',archetypeName:'The Veteran',resolveVal:5,resolveTier:'FIGHTER',resolveColor:'#4488ff',hp:4,speed:1.0,traits:['seen_it_before','partial_immunity','trains_others'],fgPotential:6,advantage:'Survived a previous incident. Immune to first Fear event. Trains others, raising their Resolve by 1.',palette:{skin:'#9a7050',hair:'#3a3a3a',shirt:'#445533',pants:'#2a3322',detail:'#88aa66'},bodyShape:'broad',castQuote:'"I have seen this before. I know how it ends. And I am telling you — not this time."',killerSynergy:{dream:'You are genuinely new to him. His training does not apply.',unkill:'He has seen you survive things that should not be survivable.'}},
+  {id:'deputy',name:'DEP. HARRIS',icon:'👮',archetypeName:'The Deputy',resolveVal:6,resolveTier:'FIGHTER',resolveColor:'#4488ff',hp:4,speed:1.3,traits:['brave','armed','calls_backup'],fgPotential:5,advantage:'Armed — failed kill attempt costs you 20 Stamina and raises Noise by 30. Will radio backup if alive at 5 minutes.',palette:{skin:'#c8854a',hair:'#2a1a00',shirt:'#556644',pants:'#334422',detail:'#cc9900'},bodyShape:'broad',castQuote:'"Son, I have seen some things in this county. Put the weapon down and let us talk about— oh."',killerSynergy:{dream:'His gun does nothing to you. He knows this now.',woods:'You have been handling law enforcement for generations.'}},
+  {id:'true_believer',name:'QUINN',icon:'📓',archetypeName:'The True Believer',resolveVal:6,resolveTier:'FIGHTER',resolveColor:'#4488ff',hp:3,speed:1.0,traits:['studied_your_type','warns_precisely','sets_traps'],fgPotential:8,advantage:'Has researched your exact archetype. Warns others of your specific gimmick. May set traps in rooms you will visit.',palette:{skin:'#e8c090',hair:'#cc6600',shirt:'#aa4400',pants:'#551100',detail:'#ff8800'},bodyShape:'thin',castQuote:'"I have read everything about this. Every case. Here is the binder."',killerSynergy:{copycat:'Everything she knows is a trap for her. Her binder is your playbook.',masked:'She predicted the mask. She did not predict what was behind it.'}},
+];
+const PERK_TREE = [
+  {id:'longer_blade', name:'LONGER BLADE',     icon:'🗡️', cost:50,  desc:'Extends reach. Reduces escape chance.',          requires:null},
+  {id:'dead_step',    name:'DEAD STEP',         icon:'👟', cost:60,  desc:'Your steps make no sound. No noise on move.',   requires:null},
+  {id:'fear_factory', name:'FEAR FACTORY',      icon:'😱', cost:70,  desc:'+2 fear per kill. Victims panic faster.',        requires:'longer_blade'},
+  {id:'timing',       name:'DRAMATIC TIMING',   icon:'🎬', cost:80,  desc:'+3 style on cinematic choices.',                 requires:'dead_step'},
+  {id:'signature',    name:'SIGNATURE MOVE',    icon:'💫', cost:100, desc:'Unlocks special kill option in sequences.',      requires:'fear_factory'},
+  {id:'fg_sense',     name:'FINAL GIRL SENSE',  icon:'🔮', cost:120, desc:'See Final Girl position on map always.',        requires:'timing'},
+  {id:'sequel_hook',  name:'SEQUEL HOOK',        icon:'🪝', cost:90,  desc:'Survive one death per movie.',                   requires:'dead_step'},
+  {id:'fan_fave',     name:'FAN FAVORITE',       icon:'⭐', cost:150, desc:'+25% box office on all movies.',                requires:'signature'},
+];
+
+const SEQUEL_TITLES = [
+  ['II: DOUBLE HOMICIDE','II: ELECTRIC BLOODALOO','II: THE SECOND MURDER'],
+  ['III: THE THIRD TIME IS THE CHARMISAW','III: BACK FOR THIRDS','III: IN 3D'],
+  ['IV: THE FINAL CHAPTER (WE MEAN IT)','IV: THE BLOODENING','IV: JASON TAKES MANHATTAN (METAPHORICALLY)'],
+  ['V: A NEW NIGHTMARE','V: THE NEW BLOOD','V: FREDDY VS. BUDGET CUTS'],
+  ['VI: LIVES','VI: IN SPACE','VI: TAKES MANHATTAN (AGAIN)'],
+];
+
+// ═══════════════════════════════════════════════════════════════
+// KILL SEQUENCES  (the cinematic choice layer)
+// ═══════════════════════════════════════════════════════════════
+function buildKillSequences(movie){
+  const k = movie.killer;
+  const hasPerk = id => movie.perksOwned&&movie.perksOwned.includes(id);
+  // Returns array of possible sequences given a victim
+  return [
+    // ── GENERIC SEQUENCES (filtered by victim trait context) ──
+    {
+      id:'isolated', icon:'🌑', eyebrow:'ISOLATED VICTIM',
+      title:'ALONE IN THE DARK',
+      weight: v => !v.traits.includes('brave') ? 10 : 4,
+      body: v => `${v.name} has made the classic mistake: separated from the group in a poorly lit section of ${movie.location.name}. They are staring at their phone. The flashlight app is on. It will not help.\n\nYou are six feet behind them. They have not looked back once.`,
+      dirNote: ()=>pick(["The phone screen gives them that iconic blue cast. Perfect.",
+        "Cinematography note: over-the-shoulder reveal. Maximum dread.",
+        "Test audiences rated this setup 9.2/10. Don't blow it."]),
+      choices: v => [
+        {label:`🔪 Classic reveal — step into the light`, hint:'High style, reliable kill.',style:'CINEMATIC (+3 STYLE, KILL)',
+         resolve:(m,v)=>{m.style+=3;return doAttack(m,v,'steps into the light — the textbook reveal',1,2,true);} },
+        {label:`👁 Breathe on their neck. Wait.`,hint:'+5 Fear. They freeze.',style:'PSYCHOLOGICAL (+5 FEAR)',
+         resolve:(m,v)=>{m.fear+=5;addLog(m,`${v.name} feels something behind them. Freezes.`,'fear');return m;}},
+        hasPerk('signature')&&{label:`💫 SIGNATURE MOVE: your special kill`,hint:'Unique to your killer. Maximum style.',style:'SIGNATURE (+6 STYLE, KILL)',
+         resolve:(m,v)=>{m.style+=6;return doAttack(m,v,'executes their signature move — the critics will quote this one',2,2,true);} },
+      ].filter(Boolean),
+    },
+    {
+      id:'investigating', icon:'🔦', eyebrow:'INVESTIGATION',
+      title:'SOMEONE HEARD A NOISE',
+      weight: v => v.traits.includes('brave') ? 10 : 5,
+      body: v => `${v.name} heard something. Instead of leaving — as any rational person would — they have picked up an improvised weapon and are moving toward the sound.\n\n"${pick(["Hello? Is anyone there?","I swear if this is a prank—","Show yourself!"])}" \n\nThey're now at the bottom of the stairs. You're at the top.`,
+      dirNote:()=>pick(["Jump scare placement: right as they reach the door.","The audience is screaming at the screen right now.","Carpenter would be proud."]),
+      choices: v => [
+        {label:`🪑 Cat scare — then YOU`,hint:'80s certified. +3 Style, +3 Fear.',style:'VINTAGE (+3 STYLE, +3 FEAR)',
+         resolve:(m,v)=>{m.style+=3;m.fear+=3;addLog(m,'A cat screeches. Silence. Then you.','style');return m;}},
+        {label:`🔪 Skip the scare. They already found you.`,hint:'Direct kill. No theatrics.',style:'EFFICIENT (ATTACK)',
+         resolve:(m,v)=>doAttack(m,v,'greets them at the top of the stairs',1,1,true)},
+        {label:`💡 Step into the light. Don't move.`,hint:'+7 Fear. Unforgettable.',style:'ICONIC (+7 FEAR)',
+         resolve:(m,v)=>{m.fear+=7;addLog(m,`${v.name} sees you in the light. Cannot move.`,'fear');return m;}},
+      ],
+    },
+    {
+      id:'fleeing', icon:'🏃', eyebrow:'PURSUIT',
+      title:'RUNNING — BADLY',
+      weight: v => v.status==='fleeing' ? 15 : 2,
+      body: v => `${v.name} is running. They are running in a straight line. They have just looked back — classic mistake — and tripped on something that was not there a moment ago. They are now on the ground, breathing hard.\n\nYou are walking. Somehow you are closer.`,
+      dirNote:()=>pick(["The slow walk is statistically more terrifying than running. Science agrees.","Low angle shot. Make yourself look bigger.","The audience is already covering their eyes."]),
+      choices: v => [
+        {label:`🚶 Keep walking. Close the gap.`,hint:'Stamina-free. Pure psychological terror.',style:'SLOW WALK (+5 FEAR)',
+         resolve:(m,v)=>{m.fear+=5;addLog(m,`You walk. ${v.name} watches you close the distance.`,'fear');return m;}},
+        {label:`🔪 End it here`,hint:'Clean pursuit kill.',style:'PURSUIT (ATTACK)',
+         resolve:(m,v)=>doAttack(m,v,'closes the distance and ends the chase',2,1,true)},
+        (k.archetype.id==='dream'||k.gimmick.id==='teleport')&&{label:`🌀 Already ahead of them`,hint:'Gimmick: appear in front. Priceless.',style:'GIMMICK (+4 STYLE, +5 FEAR, KILL)',
+         resolve:(m,v)=>{m.style+=4;m.fear+=5;return doAttack(m,v,'is already there, waiting at the end of the corridor',2,2,true);}},
+      ].filter(Boolean),
+    },
+    {
+      id:'couple', icon:'💑', eyebrow:'ALONE TIME',
+      title:'THE COUPLE SNEAKS OFF',
+      weight: v => v.id==='couple' ? 12 : 0,
+      body: v => `Brad and Amber have found a secluded spot — because apparently an active threat is no reason to postpone romance. The camera would normally cut away here.\n\nYou appear in the doorway. They do not notice immediately. When they do, the sequence of emotions across their faces is genuinely remarkable.`,
+      dirNote:()=>pick(["MPAA will flag this. International cut keeps it. Don't ask questions.","The timing here is everything. Wait for the exact wrong moment.","Focus groups gave this scene a standing ovation. Don't analyse that too hard."]),
+      choices: v => [
+        {label:`🎬 Wait for the worst possible moment`,hint:'Textbook. +4 Style.',style:'BY THE BOOK (+4 STYLE, ATTACK)',
+         resolve:(m,v)=>{m.style+=4;return doAttack(m,v,'arrives at precisely the wrong moment — as tradition demands',2,1,true);}},
+        {label:`📷 POV shot through the window first`,hint:'Meta. Critics love it.',style:'META (+5 STYLE)',
+         resolve:(m,v)=>{m.style+=5;addLog(m,'You frame the shot. The cinematography is genuinely impressive.','style');return m;}},
+      ],
+    },
+    {
+      id:'armed', icon:'🔫', eyebrow:'ARMED VICTIM',
+      title:'THEY FOUND A WEAPON',
+      weight: v => v.traits.includes('armed')||v.traits.includes('brave') ? 8 : 3,
+      body: v => `${v.name} has located a shotgun/fire axe/kitchen knife/trophy (it varies by location). They are holding it with the kind of determination that comes from watching too many action movies.\n\nThey fire. The gun jams. Or they swing — and miss. Of course they do. They always do.\n\nYou keep walking.`,
+      dirNote:()=>pick(["Gun MUST jam. Non-negotiable. Focus groups demand it.","This is where your unkillable nature pays dividends cinematically.","Walk through the swing. Don't flinch. Audiences lose their minds."]),
+      choices: v => [
+        {label:`😏 Walk directly toward them. Slowly.`,hint:'Iconic. +6 Fear, +3 Style.',style:'ICONIC (+6 FEAR, +3 STYLE)',
+         resolve:(m,v)=>{m.fear+=6;m.style+=3;addLog(m,`The gun clicks. Jams. You keep walking.`,'fear');return m;}},
+        {label:`🔪 Take the hit. Keep going.`,hint:'+8 Fear. You are a concept.',style:'UNKILLABLE (+8 FEAR)',
+         resolve:(m,v)=>{m.fear+=8;addLog(m,'You absorb the blow. Continue forward.','fear');m.killerHp=Math.max(1,m.killerHp-10);renderStatus(m);return m;}},
+        {label:`🌀 Disarm them mid-swing`,hint:'Quick kill. Very stylish.',style:'DISARM (ATTACK, +3 STYLE)',
+         resolve:(m,v)=>{m.style+=3;return doAttack(m,v,'removes the weapon from their hands and demonstrates its proper use',2,2,true);}},
+      ],
+    },
+    {
+      id:'final_girl_hunt', icon:'👩', eyebrow:'FINAL GIRL — ACTIVE',
+      title:'SHE IS HUNTING YOU NOW',
+      weight: v => v.finalGirl && v.status==='hunting' ? 20 : (v.finalGirl ? 8 : 0),
+      body: v => `${v.name} has stopped running. Her eyes are clear. She has a plan — you can tell because she stopped making noise about three minutes ago, and that is the most terrifying development of the evening.\n\nShe found your last kill site. She is tracking you backward through the location. She looked right at the camera.\n\nThe audience has switched sides. They're rooting for her. This is your problem.`,
+      dirNote:()=>pick(["Let her have a moment. Box office needs the audience emotionally invested.","She is the protagonist now. You're the antagonist. This is fine. Work with it.","Third act. Make it count. Everything has been building to this."]),
+      choices: v => [
+        {label:`🏃 Chase her through the location`,hint:'Classic finale. Sets up the confrontation.',style:'CLASSIC FINALE (+4 STYLE, ATTACK)',
+         resolve:(m,v)=>{m.style+=4;m.fear+=3;
+           if(Math.random()>0.5){addLog(m,`${v.name} is faster than expected. She escapes the room.`,'warn');v.status='alive';}
+           else{ return doAttack(m,v,'corners her after a magnificent chase',2,2,true);}
+           return m;}},
+        {label:`🪤 Walk into her trap deliberately`,hint:'+6 Fear, +4 Style. You are a concept.',style:'ICONIC (+6 FEAR, +4 STYLE)',
+         resolve:(m,v)=>{m.fear+=6;m.style+=4;addLog(m,`Her trap springs. You notice it. Walk through anyway.`,'style');return m;}},
+        {label:`😤 Underestimate her. It'll cost you.`,hint:'She escapes. Sequel guaranteed. +40 BO.',style:'SEQUEL HOOK',
+         resolve:(m,v)=>{v.status='escaped';m.escaped++;m.sequelHooked=true;m.style+=4;addLog(m,`${v.name} escapes. She will be back. +SEQUEL HOOK`,'good');return m;}},
+        hasPerk('signature')&&{label:`💫 SIGNATURE MOVE — your masterpiece`,hint:'Everything leads to this. +8 Style.',style:'MAGNUM OPUS (+8 STYLE, ATTACK)',
+         resolve:(m,v)=>{m.style+=8;return doAttack(m,v,'performs their masterwork — the kill that defines the franchise',3,3,true);}},
+      ].filter(Boolean),
+    },
+    {
+      id:'hiding', icon:'🤫', eyebrow:'HIDING VICTIM',
+      title:'THEY THINK THEY\'RE HIDDEN',
+      weight: v => v.status==='hiding' ? 12 : 0,
+      body: v => `${v.name} is hiding. Under a bed, behind a curtain, inside a wardrobe — the specific location varies but the decision quality is consistent.\n\nYou can see their feet. Their breathing is audible. They closed their eyes, which — and this is medically documented — does not make you invisible.`,
+      dirNote:()=>pick(["The feet-under-the-curtain is a top-3 all-time slasher shot.","Don't rush this. The waiting is the whole point.","Slow zoom in on the hiding spot. The audience is dying."]),
+      choices: v => [
+        {label:`🦶 Reach under. Slowly.`,hint:'Maximum tension. Kill.',style:'TENSION (ATTACK, +3 STYLE)',
+         resolve:(m,v)=>{m.style+=3;return doAttack(m,v,'resolves the hiding situation with practiced efficiency',2,1,true);}},
+        {label:`🚶 Walk past. Stop. Wait.`,hint:'+6 Fear. They break first.',style:'PSYCH-OUT (+6 FEAR)',
+         resolve:(m,v)=>{m.fear+=6;addLog(m,`You walk past. Stop. You can hear them deciding whether to breathe.`,'fear');return m;}},
+        {label:`💬 Say their name quietly`,hint:'How do you know their name? You just do. +5 Fear.',style:'PERSONAL (+5 FEAR)',
+         resolve:(m,v)=>{m.fear+=5;addLog(m,`"${v.name.split('+')[0]}." You say it quietly. They begin to cry.`,'fear');return m;}},
+      ],
+    },
+    {
+      id:'comic_sandwich', icon:'🥪', eyebrow:'BIZARRE MOMENT',
+      title:'HE IS EATING A SANDWICH',
+      weight: v => v.id==='comic' ? 10 : 0,
+      body: v => `${v.name}, apparently unaware that three of his companions have been murdered in the past forty minutes, has made a sandwich. Club. Extra pickles. He is watching TV in the kitchen.\n\n"Man," he says to nobody. "This movie is great."\n\nYou are standing directly behind him. He has not turned around.`,
+      dirNote:()=>pick(["The comic relief ALWAYS gets one great final scene. It's contractual.","Let him finish at least half. Have some dignity.","Test audiences cried here. Make of that what you will."]),
+      choices: v => [
+        {label:`🥪 Let him finish the sandwich first`,hint:'+4 Style. Even monsters have standards.',style:'RESPECTFUL (+4 STYLE, KILL)',
+         resolve:(m,v)=>{m.style+=4;addLog(m,'You wait for the last bite. Civilised.','style');return doAttack(m,v,'waits for the last bite before making their presence known',2,2,true);}},
+        {label:`👋 Tap him on the shoulder`,hint:'Polite. Terrifying. +3 Fear, +3 Style.',style:'POLITE (+3 FEAR, +3 STYLE)',
+         resolve:(m,v)=>{m.fear+=3;m.style+=3;addLog(m,'You tap. He turns. The sandwich falls in slow motion.','style');return m;}},
+        {label:`🪑 Sit down across from him`,hint:'+6 Style. Absolute cinema.',style:'CINEMATIC (+6 STYLE)',
+         resolve:(m,v)=>{m.style+=6;addLog(m,'You sit. He offers you half the sandwich. You consider it.','style');return m;}},
+      ],
+    },
+  ];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STORY EVENTS (fire at thresholds — change map state)
+// ═══════════════════════════════════════════════════════════════
+function buildStoryEvents(movie){
+  return [
+    // ── FINAL SURVIVOR REVEAL — highest priority ──────────────────
+    {
+      id:'final_girl_reveal', icon:'🎬', eyebrow:'DRAMATIC REVEAL',
+      title:'THE SURVIVOR EMERGES',
+      trigger: m => {
+        const alive = m.victims.filter(v=>v.status==='alive'||v.status==='fleeing'||v.status==='hiding');
+        return alive.length<=3 && alive.length>=1 && !m.events.final_girl_reveal && !m.victims.find(v=>v.finalGirl);
+      },
+      triggerReason: m => {
+        const alive = m.victims.filter(v=>v.status==='alive'||v.status==='fleeing'||v.status==='hiding');
+        return `Only ${alive.length} survivor${alive.length!==1?'s':''} left. The movie has decided who gets to be the protagonist.`;
+      },
+      once: true,
+      mapEffect: m => {
+        // Pick the survivor with the highest fgPotential score
+        const alive = m.victims.filter(v=>v.status==='alive'||v.status==='fleeing'||v.status==='hiding');
+        if(!alive.length) return;
+        const chosen = alive.reduce((best,v)=>(v.fgPotential||0)>(best.fgPotential||0)?v:best, alive[0]);
+        // Promote to Final Girl/Guy
+        chosen.finalGirl = true;
+        chosen.hp = Math.max(chosen.hp, 5);
+        chosen.speed = Math.max(chosen.speed||1, 1.4);
+        chosen.traits = [...(chosen.traits||[]), 'resourceful','fights_back','hunter'];
+        chosen.resolveVal = 8; chosen.maxResolve = 8;
+        chosen.resolve = Math.max(chosen.resolve||3, 6);
+        m.revealedFinalGirl = chosen;
+        // Dramatic map effect — flash their position
+        m.finalGirlRevealFlash = chosen.roomIdx;
+        addLog(m, `🎬 ${chosen.name} — ${chosen.archetypeName} — is the Final Survivor.`, 'story');
+      },
+      get body() {
+        return 'PLACEHOLDER'; // replaced dynamically below
+      },
+      choices:[
+        {label:'😤 Interesting. You have met your match.', hint:'She/he gains Hunt mode immediately. +5 Fear, +4 Style.',
+         resolve:m=>{
+           const fg=m.revealedFinalGirl||m.victims.find(v=>v.finalGirl);
+           if(fg){ fg.status='hunting'; fg.speed=1.8; }
+           m.fear+=5; m.style+=4;
+           addLog(m,`${fg?fg.name:'The survivor'} locks eyes with you. The hunt begins.`,'fear');
+           return m;
+         }},
+        {label:'🔪 End this before they find their courage.', hint:'Attempt immediate kill while they are still vulnerable.',
+         resolve:m=>{
+           const fg=m.revealedFinalGirl||m.victims.find(v=>v.finalGirl);
+           if(fg) m=doAttack(m,fg,'moves to end it before the transformation is complete',1,2,false);
+           return m;
+         }},
+        {label:'🌑 Watch. Let the moment breathe.', hint:'+8 Fear. The audience is silent.',
+         resolve:m=>{
+           m.fear+=8; m.style+=3;
+           addLog(m,'You watch. They have not yet seen you. The silence is total.','fear');
+           return m;
+         }},
+      ],
+    },
+    {
+      id:'power_out', icon:'💡', eyebrow:'STORY EVENT',
+      title:'THE POWER GOES OUT',
+      trigger: m => m.kills>=1 && !m.events.power_out,
+      triggerReason: m => `Triggered by: your first kill. Blood was spilled — the electricity noticed.`,
+      once: true,
+      body: `The lights die across the entire location. Every room plunges into darkness. Somewhere, a generator sputters. Someone screams.\n\nThis changes things. Every lit room is now dark. Victims will group together faster in the dark — but they will also be easier to approach undetected.`,
+      mapEffect: m => {
+        m.location.rooms.forEach(r=>r.dark=true);
+        m.killer.shadow = Math.min(100, m.killer.shadow+30);
+        addLog(m,'Power out. All rooms now dark. Your shadow stat surges.','story');
+      },
+      choices:[
+        {label:'🌑 Embrace the darkness — begin stalking', hint:'Shadow max. Hunt begins.',
+         resolve:m=>{m.paused=false;return m;}},
+        {label:'⚡ Keep the generator room sabotaged', hint:'Prevents power restoration.',
+         resolve:m=>{const g=m.location.rooms.find(r=>r.isUtil);if(g)g.sabotaged=true;addLog(m,'Generator room sabotaged. Darkness is permanent.','story');return m;}},
+      ],
+    },
+    {
+      id:'deputy_arrives', icon:'👮', eyebrow:'STORY EVENT',
+      title:'LAW ENFORCEMENT HAS ARRIVED',
+      trigger: m => m.elapsedTicks>180 && !m.events.deputy_arrives && !m.victims.find(v=>v.id==='deputy'),
+      triggerReason: m => `Triggered by: 3+ minutes elapsed. Someone called the non-emergency line.`,
+      once: true,
+      body: `A single deputy sheriff has arrived at the location. He has a flashlight and a radio. His name is Harris. He is six days from retirement.\n\nHe has been added to the cast. He is armed, faster than the others, and will attempt to get survivors to the exit. He is also, statistically, doomed.`,
+      mapEffect: m => {
+        // Spawn deputy in a random room
+        const dep = {...VICTIM_TEMPLATES.find(v=>v.id==='deputy')};
+        dep.status='alive';dep.hp=4;dep.roomIdx=pick([0,1,2,3]);
+        dep.fx=0;dep.fy=0;dep.moveTimer=0;dep.alertedOf=[];
+        m.victims.push(dep);
+        addLog(m,'Deputy Harris has arrived. Six days from retirement. Classic.','story');
+      },
+      choices:[
+        {label:'🔦 Let him find something. Then find him.', hint:'His radio brings backup if he reports in.',
+         resolve:m=>{addLog(m,'You wait for Harris to discover a body.','info');return m;}},
+        {label:'💡 Step into his flashlight beam immediately.', hint:'+8 Fear. He quits on the spot.',
+         resolve:m=>{m.fear+=8;addLog(m,'Harris sees you. The radio drops.','fear');return m;}},
+      ],
+    },
+    {
+      id:'final_girl_arm', icon:'👩', eyebrow:'STORY EVENT',
+      title:'SHE FOUND A WEAPON',
+      trigger: m => m.kills>=2 && !m.events.final_girl_arm && m.events.final_girl_reveal,
+      triggerReason: m => `Triggered by: ${m.kills} kills confirmed. She is been counting the bodies.`,
+      once: true,
+      body: `The Final Girl has stopped running. She has found something useful — a fire axe, a flare gun, a length of pipe — and she has the look in her eyes of someone who has decided tonight ends differently.\n\nShe is now in HUNT mode. She moves toward your last known position. She is faster and more purposeful. The dynamic has shifted.`,
+      mapEffect: m => {
+        const fg = m.victims.find(v=>v.finalGirl&&v.status==='alive');
+        if(fg){ fg.status='hunting'; fg.speed=1.8; fg.hp=Math.min(fg.hp+2,8); }
+        const fgName = fg ? fg.name : 'The survivor';
+        addLog(m,`${fgName} has armed herself and entered HUNT mode.`,'story');
+      },
+      choices:[
+        {label:'🎯 Good. Hunt her back.', hint:'High risk, high style.',
+         resolve:m=>{m.style+=3;addLog(m,'You turn toward her position. This is what the genre demands.','style');return m;}},
+        {label:'🌑 Go dark — hide and let her exhaust herself.', hint:'Safe. She may find a body instead.',
+         resolve:m=>{m.killer.shadow=Math.min(100,m.killer.shadow+20);addLog(m,'You retreat into darkness. Patient.','info');return m;}},
+      ],
+    },
+    {
+      id:'body_found', icon:'💀', eyebrow:'STORY EVENT',
+      title:'A BODY HAS BEEN DISCOVERED',
+      trigger: m => m.location.rooms.some(r=>r.hasBody&&!r.bodyFoundBy) && !m.events.body_found_panic,
+      triggerReason: m => { const r=m.location.rooms.find(r=>r.hasBody&&!r.bodyFoundBy); return r?`Triggered by: a victim wandered into ${r.name} and found what you left behind.`:'Triggered by: a body was discovered.'; },
+      once: false,
+      body: `Someone found one of your earlier victims. The screaming is immediate, loud, and productive — every other living person in a two-room radius now knows something has gone terribly wrong.\n\nVictims are regrouping. Panic spreads. The noise level spikes. But fear does too — and frightened people make bad decisions.`,
+      mapEffect: m => {
+        const bodyRoom = m.location.rooms.find(r=>r.hasBody&&!r.bodyFoundBy);
+        if(bodyRoom){ bodyRoom.bodyFoundBy='found'; }
+        m.killer.noise = Math.min(100, m.killer.noise+40);
+        m.fear += 6;
+        addLog(m,`A body found. Panic spreading. +6 Fear. Noise spikes.`,'fear');
+        // Victims near body room flee
+        m.victims.filter(v=>v.status==='alive'&&v.roomIdx===bodyRoom.idx).forEach(v=>v.status='fleeing');
+        m.events.body_found_panic = true;
+      },
+      choices:[
+        {label:'😱 Let the panic spread naturally.', hint:'Victims scatter — easier to isolate.',
+         resolve:m=>{addLog(m,'They scatter. Easier prey now.','info');return m;}},
+        {label:'💡 Cut the power mid-panic.', hint:'+5 extra Fear on top of existing panic.',
+         resolve:m=>{m.fear+=5;m.location.rooms.forEach(r=>r.dark=true);addLog(m,'Lights out mid-scream. Inspired.','style');return m;}},
+      ],
+    },
+    {
+      id:'police_radio', icon:'📻', eyebrow:'STORY EVENT',
+      title:'SOMEONE GOT A SIGNAL',
+      trigger: m => m.kills>=3 && m.elapsedTicks>240 && !m.events.police_radio,
+      triggerReason: m => `Triggered by: ${m.kills} kills and 4+ minutes in. The surviving victims finally found a signal.`,
+      once: true,
+      body: `Someone has managed to get a signal — a cell call, a CB radio, a found walkie — and has successfully communicated their location and situation to the outside world.\n\nBackup is coming. Estimated arrival: 12 minutes. In slasher movie time, that is an eternity. But the clock is now running.`,
+      mapEffect: m => {
+        m.backupArrival = m.elapsedTicks + 720; // 12 real seconds of ticks
+        addLog(m,'BACKUP CALLED. Estimated arrival: soon. Clock is running.','story');
+      },
+      choices:[
+        {label:'🏃 Accelerate — finish this before backup arrives.', hint:'Time pressure. High reward.',
+         resolve:m=>{addLog(m,'You pick up the pace. Time is a consideration now.','warn');m.paused=false;return m;}},
+        {label:'📻 Destroy their radio first.', hint:'Cancels backup. Costs a turn.',
+         resolve:m=>{m.backupArrival=null;addLog(m,'Radio destroyed. No backup coming. Problem solved.','good');return m;}},
+      ],
+    },
+  ];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// KILL RESOLUTION
+// ═══════════════════════════════════════════════════════════════
+// doAttack — reframed. Every attack does SOMETHING.
+// hpDmg: hit points removed (0 = psychological only)
+// resDmg: resolve removed (0 = pure physical)
+// isLethal: true for choices that should kill outright if vulnerable
+function doAttack(movie, victim, desc, hpDmg, resDmg, isLethal){
+  if(!victim) return movie;
+  hpDmg  = hpDmg  || 0;
+  resDmg = resDmg || 0;
+
+  // Instant-kill eligible victims always die
+  if(victim.traits.includes('instant_kill')){
+    return _confirmKill(movie, victim, desc);
+  }
+
+  // Apply resolve damage first
+  if(resDmg > 0){
+    victim.resolve = Math.max(0, (victim.resolve||0) - resDmg);
+    if(victim.resolve === 0) victim.vulnerable = true;
+  }
+
+  // Apply HP damage
+  if(hpDmg > 0){
+    victim.hp = Math.max(0, (victim.hp||1) - hpDmg);
+  }
+
+  // Determine outcome
+  const dead = victim.hp <= 0 || (isLethal && victim.vulnerable);
+
+  if(dead){
+    return _confirmKill(movie, victim, desc);
+  }
+
+  // Survived — but took real damage. React based on how bad it was.
+  victim.attemptCount = (victim.attemptCount||0) + 1;
+  const totalDmg = hpDmg + resDmg;
+
+  // Wound log
+  const hpStr  = hpDmg  > 0 ? ' HP -'+hpDmg+'('+victim.hp+' left)' : '';
+  const resStr = resDmg > 0 ? ' Resolve -'+resDmg+'('+victim.resolve+' left)' : '';
+  const vulnStr= victim.vulnerable ? ' — NOW VULNERABLE' : '';
+  addLog(movie, victim.name+' takes the hit.'+hpStr+resStr+vulnStr, 'warn');
+
+  // Reaction: flee, or if Fighter and softened, start hunting
+  const isFighter = victim.resolveTier==='FIGHTER'||victim.finalGirl;
+  const adj = getAdjacentRooms(victim.roomIdx);
+  if(adj.length > 0){
+    if(isFighter && victim.attemptCount >= 2 && victim.resolve <= 2){
+      victim.status = 'hunting';
+      addLog(movie, victim.name+' is done running.', 'warn');
+    } else if(!isFighter || totalDmg >= 2){
+      victim.roomIdx = adj[Math.floor(Math.random()*adj.length)];
+      victim.status = 'fleeing';
+      movie.killer.noise = Math.min(100, (movie.killer.noise||0)+20);
+    }
+  }
+
+  renderAllStats(movie);
+  return movie;
+}
+
+// Shared kill confirmation — called when a victim is definitively dead
+function _confirmKill(movie, victim, desc){
+  victim.status = 'dead';
+  movie.kills++;
+  movie.style += 2 + (movie.killer.weapon.styleBonus||0);
+  movie.fear  += 1 + (movie.killer.weapon.fearBonus||0);
+  if(movie.perksOwned&&movie.perksOwned.includes('fear_factory')) movie.fear+=2;
+  const room = movie.location.rooms[victim.roomIdx||0];
+  if(room) room.hasBody = true;
+  // Jock death cascade
+  if(victim.id==='jock'){
+    movie.victims.filter(v=>v.status==='alive'&&v.resolveTier==='SHAKEN').forEach(v=>{
+      v.resolve=Math.max(0,(v.resolve||0)-2); if(v.resolve===0)v.vulnerable=true;
+    });
+    addLog(movie,'The Jock is down. SHAKEN survivors lose 2 Resolve.','fear');
+  }
+  if(victim.id==='influencer' && movie.backupArrival)
+    movie.backupArrival = Math.max(movie.elapsedTicks+60, movie.backupArrival-120);
+  bloodFlash();
+  addLog(movie,'💀 '+victim.name+' — '+desc+'.','kill');
+
+  // ── FINAL GIRL SUCCESSION ──────────────────────────────────────
+  // If the killed victim was the Final Girl and other survivors remain,
+  // the title passes to the most suitable remaining survivor.
+  if(victim.finalGirl){
+    victim.finalGirl = false;
+    const remaining = movie.victims.filter(v=>
+      !v.finalGirl &&
+      (v.status==='alive'||v.status==='fleeing'||v.status==='hiding')
+    );
+    if(remaining.length > 0){
+      // Pick highest fgPotential among survivors
+      const heir = remaining.reduce((best,v)=>(v.fgPotential||0)>(best.fgPotential||0)?v:best, remaining[0]);
+
+      // Promote
+      heir.finalGirl = true;
+      heir.resolve   = Math.max(heir.resolve||0, Math.min(heir.maxResolve||3, 4));
+      heir.maxResolve= Math.max(heir.maxResolve||3, 4);
+      heir.speed     = Math.max(heir.speed||1, 1.3);
+      heir.vulnerable= false;
+      heir.hp        = Math.max(heir.hp||1, 3);
+      // They have just witnessed the impossible — terror breaks their paralysis
+      if(heir.status==='hiding') heir.status='fleeing';
+
+      // Store reference and reset climax so it can fire again
+      movie.revealedFinalGirl = heir;
+      movie.events.climax_fired = false;
+
+      // Flash their room gold
+      movie.finalGirlRevealFlash = heir.roomIdx;
+      setTimeout(()=>{ if(movie.finalGirlRevealFlash!==undefined) movie.finalGirlRevealFlash=undefined; }, 3000);
+
+      addLog(movie, '🎬 THE TITLE PASSES — '+heir.name+' ('+heir.archetypeName+') is now the Final Survivor.', 'story');
+      addLog(movie, heir.name+' watched everything. Something has changed behind their eyes.', 'story');
+    }
+  }
+
+  renderAllStats(movie);
+  return movie;
+}
+
+// Legacy alias so old doKill calls still work — maps to a lethal physical attack
+function doKill(movie, victim, desc){
+  return doAttack(movie, victim, desc, victim.hp, 0, true);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAP RENDERER
+// ═══════════════════════════════════════════════════════════════
+const MAP_COLS=4, MAP_ROWS=3;
+let mapCanvas, mapCtx, mapW, mapH, cellW, cellH;
+
+function initMap(){
+  mapCanvas = $('map-canvas');
+  mapCtx = mapCanvas.getContext('2d');
+  const section = $('map-section');
+  mapW = section.clientWidth;
+  mapH = Math.floor(mapW * 0.55);
+  mapCanvas.width = mapW;
+  mapCanvas.height = mapH;
+  mapCanvas.style.height = mapH+'px';
+  cellW = Math.floor(mapW / MAP_COLS);
+  cellH = Math.floor(mapH / MAP_ROWS);
+  buildTapTargets();
+}
+
+function buildTapTargets(){
+  const layer = $('map-tap-layer');
+  layer.innerHTML='';
+  layer.style.height = mapH+'px';
+  for(let row=0;row<MAP_ROWS;row++){
+    for(let col=0;col<MAP_COLS;col++){
+      const btn = document.createElement('button');
+      btn.className='room-tap';
+      btn.style.cssText=`left:${col*cellW}px;top:${row*cellH}px;width:${cellW}px;height:${cellH}px;position:absolute;`;
+      const idx=row*MAP_COLS+col;
+      btn.onclick=()=>G.MV.tapRoom(idx);
+      layer.appendChild(btn);
+    }
+  }
+}
+
+function _renderMapInternal(movie){
+  if(!mapCtx) return;
+  const ctx=mapCtx;
+  ctx.clearRect(0,0,mapW,mapH);
+
+  // BG
+  ctx.fillStyle='#080006';
+  ctx.fillRect(0,0,mapW,mapH);
+
+  const rooms = movie.location.rooms;
+  const killer = movie.killer;
+  const aliveVictims = movie.victims.filter(v=>v.status==='alive'||v.status==='fleeing'||v.status==='hiding'||v.status==='hunting');
+
+  rooms.forEach(room=>{
+    const x = room.col*cellW, y=room.row*cellH;
+    const w=cellW,h=cellH;
+
+    // Room background
+    const isKillerHere = killer.roomIdx===room.idx;
+    const victimsHere = aliveVictims.filter(v=>v.roomIdx===room.idx);
+    const isExit = room.isExit;
+    const isUtil = room.isUtil;
+
+    // Base fill
+    let baseFill = room.dark ? '#110010' : '#180016';
+    if(isExit) baseFill = room.dark ? '#0a1a0a':'#102010';
+    if(isUtil) baseFill = room.dark ? '#141008':'#1c1808';
+    if(room.sabotaged) baseFill='#1a0808';
+    ctx.fillStyle=baseFill;
+    ctx.fillRect(x+1,y+1,w-2,h-2);
+
+    // Border
+    let borderCol='#2a0028';
+    if(isKillerHere) borderCol='#8b0000';
+    if(room.hasBody&&!room.bodyFoundBy) borderCol='#5a0000';
+    if(isExit) borderCol='#1a4a1a';
+    if(isUtil&&!room.sabotaged) borderCol='#3a3000';
+    ctx.strokeStyle=borderCol;
+    ctx.lineWidth=1;
+    ctx.strokeRect(x+1,y+1,w-2,h-2);
+
+    // Lit room glow
+    if(!room.dark && !room.sabotaged){
+      ctx.fillStyle='rgba(255,220,100,0.04)';
+      ctx.fillRect(x+2,y+2,w-4,h-4);
+    }
+
+    // Exit arrows
+    if(isExit){
+      ctx.fillStyle='#2a7a2a';
+      ctx.font=`${Math.floor(cellH*0.22)}px serif`;
+      ctx.textAlign='center';
+      ctx.fillText('↗',x+w*0.82,y+h*0.28);
+    }
+
+    // Util icon
+    if(isUtil){
+      ctx.fillStyle=room.sabotaged?'#ff4444':'#887700';
+      ctx.font=`${Math.floor(cellH*0.2)}px serif`;
+      ctx.textAlign='center';
+      ctx.fillText(room.sabotaged?'✕':'⚡',x+w*0.82,y+h*0.28);
+    }
+
+    // Body marker
+    if(room.hasBody){
+      ctx.fillStyle=room.bodyFoundBy?'#550000':'#880000';
+      ctx.font=`${Math.floor(cellH*0.18)}px serif`;
+      ctx.textAlign='center';
+      ctx.fillText('†',x+w*0.2,y+h*0.28);
+    }
+
+    // Room name
+    ctx.fillStyle = room.dark ? '#3a2030' : '#5a3050';
+    ctx.font=`bold ${Math.floor(cellH*0.12)}px monospace`;
+    ctx.textAlign='center';
+    const nameText = room.name.length>9 ? room.name.slice(0,8) : room.name;
+    ctx.fillText(nameText,x+w/2,y+h*0.88);
+
+    // Victims in room
+    const victColors = {alive:'#e8d8c0',fleeing:'#ffab00',hiding:'#9966cc',hunting:'#ff2200'};
+    victimsHere.forEach((v,vi)=>{
+      const vx = x + (vi%3)*(w/3.5)+w*0.15;
+      const vy = y + Math.floor(vi/3)*(h/2.5)+h*0.25;
+      // Victim circle
+      const vc = victColors[v.status]||'#888';
+      ctx.fillStyle='rgba(0,0,0,0.5)';
+      ctx.beginPath();ctx.arc(vx+1,vy+1,cellW*0.11,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=vc;
+      ctx.beginPath();ctx.arc(vx,vy,cellW*0.11,0,Math.PI*2);ctx.fill();
+      // Victim icon text
+      ctx.font=`${Math.floor(cellH*0.22)}px serif`;
+      ctx.textAlign='center';
+      ctx.fillText(v.icon,vx,vy+cellH*0.08);
+      // Status pip
+      if(v.status!=='alive'){
+        ctx.fillStyle=vc;
+        ctx.font=`bold ${Math.floor(cellH*0.1)}px monospace`;
+        ctx.fillText(v.status==='fleeing'?'!':v.status==='hiding'?'?':'⚔',vx+cellW*0.13,vy-cellH*0.1);
+      }
+      // Resolve bar
+      if(v.maxResolve>0&&!v.traits.includes('instant_kill')){
+        const bW=cellW*0.2,bH=3,bX=vx-bW/2,bY=vy+cellH*0.16;
+        ctx.fillStyle='#1a0018'; ctx.fillRect(bX,bY,bW,bH);
+        const rpct=v.resolve/v.maxResolve;
+        ctx.fillStyle=v.vulnerable?'#ff1744':rpct>0.6?'#4488ff':rpct>0.3?'#ffaa00':'#ff4400';
+        ctx.fillRect(bX,bY,bW*rpct,bH);
+      } else if(v.traits.includes('instant_kill')&&Math.sin(Date.now()/300)>0){
+        ctx.fillStyle='#ff1744'; ctx.beginPath(); ctx.arc(vx,vy+cellH*0.18,2,0,Math.PI*2); ctx.fill();
+      }
+    });
+
+    // Killer
+    if(isKillerHere){
+      const kx = x+w*0.72, ky = y+h*0.5;
+      // Glow
+      const gl=ctx.createRadialGradient(kx,ky,0,kx,ky,cellW*0.22);
+      gl.addColorStop(0,'rgba(139,0,0,0.5)');
+      gl.addColorStop(1,'rgba(139,0,0,0)');
+      ctx.fillStyle=gl;
+      ctx.beginPath();ctx.arc(kx,ky,cellW*0.22,0,Math.PI*2);ctx.fill();
+      // Killer icon
+      ctx.font=`${Math.floor(cellH*0.32)}px serif`;
+      ctx.textAlign='center';
+      ctx.fillText(killer.icon,kx,ky+cellH*0.12);
+    }
+  });
+
+  // Grid lines
+  ctx.strokeStyle='rgba(80,0,60,0.4)';
+  ctx.lineWidth=1;
+  for(let c=1;c<MAP_COLS;c++){ctx.beginPath();ctx.moveTo(c*cellW,0);ctx.lineTo(c*cellW,mapH);ctx.stroke();}
+  for(let r=1;r<MAP_ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*cellH);ctx.lineTo(mapW,r*cellH);ctx.stroke();}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// VICTIM AI
+// ═══════════════════════════════════════════════════════════════
+function tickVictimAI(movie){
+  const killer = movie.killer;
+  movie.victims.forEach(v=>{
+    if(v.status==='dead'||v.status==='escaped') return;
+    v.moveTimer = (v.moveTimer||0)+1;
+    const moveEvery = Math.floor(60 / (v.speed||1.0));
+
+    // Check if killer is in same room → trigger kill sequence
+    // Only 'alive' and 'hunting' victims trigger — fleeing victims pass through
+    const seqCooldown = v.vulnerable ? 30 : 120; // vulnerable victims re-trigger faster
+    const sinceLastSeq = movie.elapsedTicks - (movie.lastKillSequenceTick||0);
+    const canTrigger = (v.status==='alive' || v.status==='hunting') && !movie.inKillSequence && sinceLastSeq > seqCooldown;
+    if(v.roomIdx===killer.roomIdx && canTrigger){
+      G.MV.triggerKillSequence(v);
+      return;
+    }
+
+    if(v.moveTimer < moveEvery) return;
+    v.moveTimer=0;
+
+    const room = movie.location.rooms[v.roomIdx];
+    const killerRoom = movie.location.rooms[killer.roomIdx];
+
+    // Noise check — if killer noisy, victims in adjacent rooms react
+    const adj = getAdjacentRooms(v.roomIdx);
+    const killerAdjacent = adj.includes(killer.roomIdx);
+    const highNoise = killer.noise > 60;
+
+    switch(v.status){
+      case 'alive': {
+        // If killer is adjacent and noisy, flee
+        if(killerAdjacent && highNoise){
+          v.status='fleeing';
+          addLog(movie,`${v.name} hears something and starts running.`,'warn');
+        }
+        // If found a body, flee toward exit or group up
+        else if(room.hasBody && room.bodyFoundBy){
+          v.status='fleeing';
+        }
+        // Brave victims investigate noise
+        else if(v.traits.includes('brave') && killerAdjacent && !highNoise && Math.random()<0.15){
+          moveToward(v, killer.roomIdx, movie);
+          addLog(movie,`${v.name} investigates a sound.`,'info');
+        }
+        // Random wander
+        else if(Math.random()<0.2){
+          const exits = getAdjacentRooms(v.roomIdx);
+          const target = pick(exits);
+          if(target!==undefined) v.roomIdx=target;
+        }
+        break;
+      }
+      case 'fleeing': {
+        // If in same room as killer, move away IMMEDIATELY (don't wait for moveTimer)
+        if(v.roomIdx===killer.roomIdx){
+          const fleeAdj = getAdjacentRooms(v.roomIdx).filter(r=>r!==killer.roomIdx);
+          if(fleeAdj.length) v.roomIdx = fleeAdj[Math.floor(Math.random()*fleeAdj.length)];
+          break;
+        }
+        // Move toward nearest exit room
+        const exitRooms = movie.location.rooms.filter(r=>r.isExit).map(r=>r.idx);
+        if(exitRooms.length){
+          const nearest = exitRooms.reduce((a,b)=>dist(v.roomIdx,a)<dist(v.roomIdx,b)?a:b);
+          moveToward(v,nearest,movie);
+          if(v.roomIdx===nearest){
+            v.status='escaped';
+            movie.escaped++;
+            addLog(movie,`🏃 ${v.name} reaches the exit and escapes!`,'warn');
+          }
+        }
+        break;
+      }
+      case 'hiding': {
+        // Stay put. Small chance to peek.
+        if(Math.random()<0.05){
+          v.status='alive'; // "peek" — brave enough to move
+        }
+        break;
+      }
+      case 'hunting': {
+        // Final girl — move toward killer
+        if(v.finalGirl){
+          moveToward(v, killer.roomIdx, movie);
+          if(v.roomIdx===killer.roomIdx && !movie.inKillSequence && (movie.elapsedTicks-(movie.lastKillSequenceTick||0))>180){
+            G.MV.triggerKillSequence(v);
+          }
+        }
+        break;
+      }
+    }
+  });
+}
+
+function getAdjacentRooms(idx){
+  const row=Math.floor(idx/MAP_COLS), col=idx%MAP_COLS;
+  const adj=[];
+  if(row>0) adj.push((row-1)*MAP_COLS+col);
+  if(row<MAP_ROWS-1) adj.push((row+1)*MAP_COLS+col);
+  if(col>0) adj.push(row*MAP_COLS+col-1);
+  if(col<MAP_COLS-1) adj.push(row*MAP_COLS+col+1);
+  return adj;
+}
+
+function dist(aIdx,bIdx){
+  const ar=Math.floor(aIdx/MAP_COLS),ac=aIdx%MAP_COLS;
+  const br=Math.floor(bIdx/MAP_COLS),bc=bIdx%MAP_COLS;
+  return Math.abs(ar-br)+Math.abs(ac-bc);
+}
+
+function moveToward(v, targetIdx, movie){
+  const adj = getAdjacentRooms(v.roomIdx);
+  const best = adj.reduce((a,b)=>dist(a,targetIdx)<dist(b,targetIdx)?a:b);
+  v.roomIdx=best;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAIN GAME OBJECT
+// ═══════════════════════════════════════════════════════════════
+
+// PIXEL PORTRAIT RENDERER
+function drawVictimPortrait(canvas, victim) {
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const p = victim.palette || {skin:'#c8854a',hair:'#3a2010',shirt:'#334466',pants:'#1a2233',detail:'#6688cc'};
+  const shape = victim.bodyShape || 'normal';
+  const bgGrads = {'DEAD MEAT':['#1a0000','#0a0005'],'SHAKEN':['#1a0a00','#0a0500'],'STUBBORN':['#0a0a00','#050500'],'FIGHTER':['#000a1a','#000508']};
+  const [bgTop, bgBot] = bgGrads[victim.resolveTier] || ['#0f000f','#080008'];
+  const bgGrad = ctx.createLinearGradient(0,0,0,H);
+  bgGrad.addColorStop(0, bgTop); bgGrad.addColorStop(1, bgBot);
+  ctx.fillStyle = bgGrad; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for(let i=0;i<80;i++) ctx.fillRect(Math.random()*W|0, Math.random()*H|0, 1, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(W/2, H*0.88, W*0.26, H*0.035, 0, 0, Math.PI*2); ctx.fill();
+  const cx = W/2, baseY = H*0.86, U = W/20;
+  function rect(x,y,w,h,col){ ctx.fillStyle=col; ctx.fillRect(cx+x*U, baseY-y*U, w*U, h*U); }
+  function ellip(x,y,rx,ry,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(cx+x*U,baseY-y*U,rx*U,ry*U,0,0,Math.PI*2); ctx.fill(); }
+  const shapes = {
+    normal:{headR:2.2,neckH:0.8,shouldW:3.2,torsoH:4.5,legH:4,armOff:3.0,legW:1.3},
+    broad:{headR:2.4,neckH:0.7,shouldW:4.2,torsoH:4.2,legH:3.8,armOff:4.0,legW:1.6},
+    thin:{headR:2.0,neckH:1.0,shouldW:2.6,torsoH:4.8,legH:4.5,armOff:2.4,legW:1.0},
+    slouch:{headR:2.1,neckH:0.6,shouldW:3.0,torsoH:3.8,legH:3.5,armOff:2.8,legW:1.3},
+    athletic:{headR:2.1,neckH:0.9,shouldW:3.6,torsoH:4.0,legH:4.8,armOff:3.4,legW:1.2},
+    lean:{headR:2.0,neckH:1.0,shouldW:2.8,torsoH:5.0,legH:4.8,armOff:2.6,legW:1.0},
+    stocky:{headR:2.3,neckH:0.5,shouldW:3.8,torsoH:3.8,legH:3.2,armOff:3.6,legW:1.5},
+    pair:{headR:1.8,neckH:0.7,shouldW:2.8,torsoH:4.0,legH:3.8,armOff:2.6,legW:1.1},
+  };
+  const s = shapes[shape] || shapes.normal;
+  const slouchOff = shape==='slouch' ? 1.5 : 0;
+  rect(-s.legW, 0, s.legW-0.1, s.legH, p.pants);
+  rect(0.1, 0, s.legW-0.1, s.legH, p.pants);
+  rect(-s.shouldW/2, s.legH, s.shouldW, s.torsoH, p.shirt);
+  rect(-s.armOff-0.8, s.legH+s.torsoH*0.1+slouchOff, 0.9, s.torsoH*0.75, p.shirt);
+  rect(s.armOff, s.legH+s.torsoH*0.1+slouchOff, 0.9, s.torsoH*0.75, p.shirt);
+  ellip(-s.armOff-0.35, s.legH+s.torsoH*0.85+slouchOff, 0.6, 0.6, p.skin);
+  ellip(s.armOff+0.35, s.legH+s.torsoH*0.85+slouchOff, 0.6, 0.6, p.skin);
+  rect(-0.5, s.legH+s.torsoH, 1, s.neckH, p.skin);
+  const headY = s.legH+s.torsoH+s.neckH+s.headR;
+  ellip(0, headY, s.headR*0.9, s.headR, p.skin);
+  ctx.fillStyle = p.hair;
+  ctx.beginPath(); ctx.ellipse(cx, baseY-(headY+s.headR*0.6)*U, s.headR*0.95*U, s.headR*0.65*U, 0, Math.PI, 0); ctx.fill();
+  const eyeY = baseY-(headY+s.headR*0.15)*U;
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(cx-s.headR*0.35*U, eyeY, U*0.45, U*0.45);
+  ctx.fillRect(cx+s.headR*0.05*U, eyeY, U*0.45, U*0.45);
+  // Props
+  if(p.detail){ try{
+    if(victim.id==='nerd'){ctx.strokeStyle=p.detail;ctx.lineWidth=1.5;ctx.strokeRect(cx-(s.headR*0.55)*U,eyeY-U*0.1,U*0.85,U*0.7);ctx.strokeRect(cx+(s.headR*0.0)*U,eyeY-U*0.1,U*0.85,U*0.7);}
+    else if(victim.id==='influencer'){rect(s.armOff-0.5,s.legH+s.torsoH*0.2,1.4,0.9,p.detail);}
+    else if(victim.id==='party'){rect(-s.armOff-1.2,s.legH+s.torsoH*0.6,0.5,2.0,p.detail);}
+    else if(victim.id==='overachiever'){rect(s.armOff+0.2,s.legH+s.torsoH*0.15,1.2,1.5,p.detail);}
+    else if(victim.id==='deputy'){ctx.fillStyle=p.detail;ctx.fillRect(cx-s.shouldW/2*U+U,baseY-(s.legH+s.torsoH*0.7)*U,U*1.2,U*1.0);}
+    else if(victim.id==='local'){rect(-s.armOff-1.4,s.legH+s.torsoH*0.3,0.5,2.5,'#ddddaa');}
+    else if(victim.id==='veteran'){rect(-s.shouldW/2,s.legH+s.torsoH*0.1,s.shouldW,0.4,p.detail);}
+    else if(victim.id==='true_believer'){rect(s.armOff+0.2,s.legH+s.torsoH*0.1,1.0,1.8,p.detail);}
+    else if(victim.id==='jock'){ellip(s.armOff+1.2,s.legH+s.torsoH*0.5,1.0,1.0,p.detail);}
+    else if(victim.id==='stoner'){rect(s.armOff+0.35,s.legH+s.torsoH*0.5+slouchOff,1.8,0.35,p.detail);}
+    else if(victim.id==='oblivious'){ellip(-s.armOff-0.35,s.legH+s.torsoH*0.4,1.0,0.7,p.detail);}
+  }catch(e){} }
+  if(shape==='pair'){
+    ctx.globalAlpha=0.55; ctx.fillStyle='#ff9966';
+    ctx.beginPath(); ctx.ellipse(cx+W*0.2,baseY-(s.legH+s.torsoH+s.neckH+s.headR)*U,s.headR*0.8*U,s.headR*0.8*U,0,0,Math.PI*2); ctx.fill();
+    rect(2.2,s.legH,s.shouldW*0.85,s.torsoH,'#ff9966'); ctx.globalAlpha=1;
+  }
+  const rColors={'DEAD MEAT':'#8b0000','SHAKEN':'#cc4400','STUBBORN':'#887700','FIGHTER':'#224488'};
+  ctx.fillStyle = rColors[victim.resolveTier]||'#444'; ctx.fillRect(0,H-4,W,4);
+}
+
+// CAST SCREEN RENDERER
+function renderCastScreen(movie) {
+  const {title, location, victims, killer} = movie;
+
+  // VHS banner
+  $('cast-movie-title').textContent = title;
+  $('cast-location-icon').textContent = location.icon || '';
+  $('cast-location-name').textContent = location.name;
+  $('cast-location-sub').textContent = location.sub || '';
+  $('cast-count').textContent = victims.length + ' VICTIMS';
+
+  // Killer strip at bottom
+  if(killer) {
+    $('cast-killer-icon').textContent = killer.icon || killer.archetype.icon;
+    $('cast-killer-name').textContent = killer.name;
+    $('cast-killer-loadout').textContent = killer.archetype.name + '  ·  ' + killer.weapon.name + '  ·  ' + killer.gimmick.name;
+
+    // Strategy hint based on cast composition
+    const deadMeat = victims.filter(v=>v.resolveTier==='DEAD MEAT').length;
+    const fighters = victims.filter(v=>v.resolveTier==='FIGHTER').length;
+    const hasSynergy = victims.filter(v=>v.killerSynergy&&v.killerSynergy[killer.archetype.id]).length;
+    const hints = [];
+    if(deadMeat >= 2) hints.push(deadMeat + ' instant kills available');
+    if(fighters >= 2) hints.push('Heavy cast — build Fear early');
+    if(hasSynergy >= 2) hints.push(hasSynergy + ' archetype synergies active');
+    $('cast-strategy-hint').textContent = hints.join(' | ') || 'Study the cast.';
+  }
+
+  const grid = $('cast-grid');
+  grid.innerHTML = '';
+  victims.forEach((v, i) => {
+    const card = document.createElement('div');
+    card.className = 'cast-card';
+    card.style.animationDelay = (i * 0.07) + 's';
+    const cvs = document.createElement('canvas');
+    const cardW = Math.floor((grid.parentElement.clientWidth - 30) / 2);
+    cvs.width = cardW; cvs.height = Math.floor(cardW * 1.35);
+    card.appendChild(cvs);
+    const body = document.createElement('div');
+    body.className = 'cast-card-body';
+    const rColors = {'DEAD MEAT':'#8b0000','SHAKEN':'#cc4400','STUBBORN':'#887700','FIGHTER':'#224488'};
+    const rEmoji  = {'DEAD MEAT':'💀','SHAKEN':'😰','STUBBORN':'😤','FIGHTER':'💪'};
+    const rc = rColors[v.resolveTier]||'#444';
+    const re = rEmoji[v.resolveTier]||'?';
+    const synergyKey = killer ? killer.archetype.id : null;
+    const synText = (v.killerSynergy && synergyKey && v.killerSynergy[synergyKey]) ? v.killerSynergy[synergyKey] : null;
+    const instantKill = v.traits.includes('instant_kill');
+    body.innerHTML = `
+      <div class="cast-name">${v.name}</div>
+      <div class="cast-archetype">${v.archetypeName}</div>
+      <div class="cast-resolve" style="background:${rc}22;color:${rc};border:1px solid ${rc}55;">${re} ${v.resolveTier}</div>
+      ${instantKill ? '<div class="cast-instant-kill">⚡ INSTANT KILL</div>' : ''}
+      <div class="cast-quote">${v.castQuote||''}</div>
+      <div class="cast-advantage">${v.advantage||''}</div>
+      ${synText ? `<div class="cast-synergy">◈ YOUR KILLER: ${synText}</div>` : ''}`;
+    card.appendChild(body);
+    grid.appendChild(card);
+    setTimeout(() => drawVictimPortrait(cvs, v), 20 + i*10);
+  });
+}
+
+
+function toggleKillerInfo(){
+  const p=$('killer-info-panel');
+  const btn=document.querySelector('#killer-id-bar button');
+  const open=p.style.display==='none'||p.style.display==='';
+  p.style.display=open?'block':'none';
+  if(btn) btn.textContent=open?'HIDE':'STATS';
+}
+
+function populateKillerIdBar(killer){
+  const arc=killer.archetype, wpn=killer.weapon, gmk=killer.gimmick;
+  if(!arc) return;
+  $('kib-icon').textContent=arc.icon||'?';
+  $('kib-archetype').textContent=arc.name;
+  $('kib-weapon').textContent=wpn.icon+' '+wpn.name;
+  $('kib-gimmick').textContent=gmk.icon+' '+gmk.name;
+  const gmkEffects={teleport:'MAP: Jump to ANY room, ignoring adjacency',unkill:'MAP: One failed kill per movie auto-succeeds',silent:'MAP: Movement NEVER raises Noise',slow:'MAP: Each tick passively builds Fear near you',theme:'MAP: First room entry fires a +5 Fear burst',copycat:'SEQUENCE: +3 Style when choice exploits victim trope'};
+  const arcPassives={masked:'High stealth — victims do not react until you are adjacent',dream:'High fear — each kill generates extra Fear',woods:'High power — kill rolls get a flat success bonus',slick:'High speed — stamina costs reduced on movement'};
+  const stats=arc.stats||{};
+  const statHTML=Object.entries(stats).map(([k,v])=>{
+    const pct=(v/10)*100;
+    const col=k==='stealth'?'#9966cc':k==='power'?'var(--red3)':k==='fear'?'var(--gold2)':'var(--green2)';
+    return `<div style="margin-bottom:4px;"><div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span style="font-size:10px;color:var(--textdim);letter-spacing:1px;">${k.toUpperCase()}</span><span style="font-size:11px;color:${col};">${v}/10</span></div><div style="height:4px;background:var(--border);"><div style="height:100%;width:${pct}%;background:${col};"></div></div></div>`;
+  }).join('');
+  const wpnRows=[];
+  if(wpn.killBonus) wpnRows.push(['Kill chance',`+${wpn.killBonus*6}%`,'var(--red3)']);
+  if(wpn.styleBonus) wpnRows.push(['Style/kill',`+${wpn.styleBonus}`,'var(--gold2)']);
+  if(wpn.fearBonus) wpnRows.push(['Fear/kill',`+${wpn.fearBonus}`,'var(--gold)']);
+  wpnRows.push(['Noise/move',wpn.noiseAdd>0?`+${wpn.noiseAdd}`:'None',wpn.noiseAdd>0?'var(--red2)':'var(--green2)']);
+  const wpnHTML=wpnRows.map(([k,v,c])=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);"><span style="font-size:11px;color:var(--textdim);">${k}</span><span style="font-size:11px;color:${c};font-weight:600;">${v}</span></div>`).join('');
+  $('kip-content').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"><div><div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:12px;color:var(--red2);margin-bottom:6px;letter-spacing:1px;">${arc.icon} ARCHETYPE STATS</div>${statHTML}<div style="font-size:10px;color:var(--textdim);margin-top:6px;line-height:1.6;border-left:2px solid var(--red);padding-left:6px;">${arcPassives[arc.id]||''}</div></div><div><div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:1px;">${wpn.icon} WEAPON EFFECTS</div>${wpnHTML}<div style="margin-top:10px;"><div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:12px;color:#9966cc;margin-bottom:4px;letter-spacing:1px;">${gmk.icon} GIMMICK</div><div style="font-size:10px;color:var(--textdim);line-height:1.6;border-left:2px solid #9966cc;padding-left:6px;">${gmkEffects[gmk.id]||gmk.desc}</div></div></div></div>`;
+}
+
+const G = (()=>{
+  let state = {
+    phase:'title', killer:null,
+    totalBoxOffice:0, totalKills:0, movieCount:0,
+    perksOwned:[], lastReview:null, movie:null,
+  };
+
+  // ── CREATOR ─────────────────────────────────────────────────
+  const CR = {
+    name:'THE UNSPEAKABLE', archetype:ARCHETYPES[0], weapon:WEAPONS[0], gimmick:GIMMICKS[0],
+    setName(n){ CR.name=n||'THE UNSPEAKABLE'; updatePreview(); },
+    setArc(id){ CR.archetype=ARCHETYPES.find(a=>a.id===id); updatePreview(); },
+    setWpn(id){ CR.weapon=WEAPONS.find(w=>w.id===id); updatePreview(); },
+    setGmk(id){ CR.gimmick=GIMMICKS.find(g=>g.id===id); updatePreview(); },
+  };
+
+  function updatePreview(){
+    const a=CR.archetype, w=CR.weapon, g=CR.gimmick;
+    $('prev-icon').textContent=a?.icon||'🎭';
+    $('prev-name').textContent=CR.name||'???';
+    const parts=[];
+    if(a) parts.push(`<div class="stat-pill">${a.name}</div>`);
+    if(w) parts.push(`<div class="stat-pill">${w.icon} ${w.name}</div>`);
+    if(g) parts.push(`<div class="stat-pill">${g.icon} ${g.name}</div>`);
+    $('prev-stats').innerHTML=parts.join('');
+  }
+
+  function buildCreatorUI(){
+    buildOptGrid('arc-grid', ARCHETYPES, id=>CR.setArc(id));
+    buildOptGrid('wpn-grid', WEAPONS,    id=>CR.setWpn(id));
+    buildOptGrid('gmk-grid', GIMMICKS,   id=>CR.setGmk(id));
+    selectOpt('arc-'+ARCHETYPES[0].id);
+    selectOpt('wpn-'+WEAPONS[0].id);
+    selectOpt('gmk-'+GIMMICKS[0].id);
+    updatePreview();
+  }
+
+  function buildOptGrid(elId, data, onSelect){
+    const el=$(elId); el.innerHTML='';
+    data.forEach(item=>{
+      const btn=document.createElement('div');
+      btn.className='option-btn'; btn.id='opt-'+item.id;
+      const quoteHTML = item.quote ? `<div class="option-quote">${item.quote}</div>` : '';
+      const refHTML   = item.ref   ? `<div class="option-ref">${item.ref}</div>` : '';
+      const mechHTML  = (item.mechanic||item.mapEffect) ? `<div class="option-mechanic">${item.mechanic||item.desc}</div>` : `<div class="option-desc">${item.desc||''}</div>`;
+      btn.innerHTML=`
+        <div class="option-btn-header">
+          <span class="option-icon">${item.icon}</span>
+          <div><span class="option-name">${item.name}</span>${refHTML}</div>
+        </div>
+        ${quoteHTML}
+        ${mechHTML}`;
+      btn.onclick=()=>{
+        el.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(item.id);
+      };
+      el.appendChild(btn);
+    });
+  }
+
+  function selectOpt(id){ const el=$('opt-'+id); if(el){el.closest('.option-grid').querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');} }
+
+  // ── START / TITLE ────────────────────────────────────────────
+  function startGame(){
+    state={phase:'creator',killer:null,totalBoxOffice:0,totalKills:0,movieCount:0,perksOwned:[],lastReview:null,movie:null};
+    buildCreatorUI(); SS('creator');
+  }
+
+  function showHelp(){
+    alert("FINAL CUT — HOW TO PLAY\n\nMAP: Tap any room to move your killer there.\nVictims move on their own — isolate them, corner them.\n\nKILL SEQUENCE: When you enter a victim's room, a cinematic choice fires. Pick your approach.\n\nSTORY EVENTS: At certain kill/time thresholds, scripted beats change the map — power outages, the deputy arriving, the Final Girl arming herself.\n\nRESOURCES:\n⏸ PAUSE — stop time to think\n⚡ SABOTAGE — disable a utility room\n🌑 HIDE — boost shadow, lose noise\n✂ CUT — end the movie early\n\nSTATUS BARS:\nSTAMINA — depletes on movement, recovers slowly\nSHADOW — how hidden you are (high = victims do not react)\nNOISE — how loud you are (high = victims flee/group)\n\nBOX OFFICE = kills × 15 + style × 2 + fear\nSpend it between movies on upgrades.");
+  }
+
+  function startFirstMovie(){
+    state.killer={
+      name:CR.name, archetype:CR.archetype, weapon:CR.weapon, gimmick:CR.gimmick,
+      icon:CR.archetype.icon,
+    };
+    startMovie();
+  }
+
+  // ── HUB ─────────────────────────────────────────────────────
+  function goHub(){ renderHub(); SS('hub'); }
+
+  function renderHub(){
+    const k=state.killer; if(!k) return;
+    // Review
+    const rev=$('hub-review');
+    if(state.lastReview){
+      rev.innerHTML=`<div class="review-card"><div class="review-stars">${state.lastReview.stars}</div><div class="review-title">${state.lastReview.title}</div><div class="review-text">"${state.lastReview.text}"</div><div class="review-source">— ${state.lastReview.source}</div></div>`;
+    } else rev.innerHTML='';
+
+    $('hub-header').innerHTML=`<div class="hub-killer-icon">${k.icon}</div><div><div class="hub-killer-name">${k.name}</div><div class="hub-franchise">${k.archetype.name} · ${k.weapon.name} · ${k.gimmick.name}</div><div class="hub-franchise" style="color:var(--gold);margin-top:2px;">💰 ${state.totalBoxOffice} BO AVAILABLE</div></div>`;
+
+    $('hub-stats').innerHTML=`
+      <div class="hub-stat"><div class="hub-stat-label">MOVIES</div><div class="hub-stat-value">${state.movieCount}</div></div>
+      <div class="hub-stat"><div class="hub-stat-label">KILLS</div><div class="hub-stat-value">${state.totalKills}</div></div>
+      <div class="hub-stat"><div class="hub-stat-label">BOX OFFICE</div><div class="hub-stat-value">${state.totalBoxOffice}</div></div>
+      <div class="hub-stat"><div class="hub-stat-label">STATUS</div><div class="hub-stat-value" style="font-size:13px;">${getStatus()}</div></div>`;
+
+    const pg=$('perk-grid'); pg.innerHTML='';
+    PERK_TREE.forEach(p=>{
+      const owned=state.perksOwned.includes(p.id);
+      const reqMet=!p.requires||state.perksOwned.includes(p.requires);
+      const afford=state.totalBoxOffice>=p.cost;
+      const cls=owned?'owned':!reqMet?'locked':afford?'affordable':'';
+      const click=(!owned&&reqMet&&afford)?`onclick="G.buyPerk('${p.id}')"`:'' ;
+      pg.innerHTML+=`<div class="perk-card ${cls}" ${click}>${owned?'<div class="perk-owned-badge">OWNED</div>':''}<div class="perk-icon">${p.icon}</div><div class="perk-name">${p.name}</div><div class="perk-desc">${p.desc}</div><div class="perk-cost">${owned?'✓':!reqMet?'🔒 LOCKED':afford?`💰 ${p.cost} BO`:`Need ${p.cost} BO`}</div></div>`;
+    });
+
+    const seq=state.movieCount>0;
+    const nextTitle=seq?`${k.name} ${pick(SEQUEL_TITLES[Math.min(state.movieCount-1,SEQUEL_TITLES.length-1)])}`:k.name;
+    $('hub-next').innerHTML=`<div class="section-header" style="margin-top:4px;">🎬 NEXT PRODUCTION</div><div style="background:var(--panel2);border:2px solid var(--border2);padding:14px;margin-bottom:8px;"><div style="font-family:'Oswald',sans-serif;font-size:18px;color:var(--red2);margin-bottom:4px;">${nextTitle}</div><div style="font-size:12px;color:var(--textdim);margin-bottom:12px;">A new location. A new cast of beautifully bad decisions.</div><button class="btn btn-red" onclick="G.startMovie()" style="margin:0;">🎬 START FILMING</button></div><div style="height:20px;"></div>`;
+  }
+
+  function buyPerk(id){
+    const p=PERK_TREE.find(p=>p.id===id);
+    if(!p||state.perksOwned.includes(id)) return;
+    if(state.totalBoxOffice<p.cost){toast('INSUFFICIENT BOX OFFICE');return;}
+    state.totalBoxOffice-=p.cost;
+    state.perksOwned.push(id);
+    toast(`✓ ${p.name} ACQUIRED`,'var(--gold2)');
+    renderHub();
+  }
+
+  function getStatus(){
+    const k=state.totalKills;
+    if(k===0) return 'UNKNOWN';if(k<5) return 'RISING';if(k<12) return 'FEARED';
+    if(k<20) return 'LEGENDARY'; return 'ICON';
+  }
+
+  // ── MOVIE ENGINE ────────────────────────────────────────────
+  let _rafId=null, _tickInterval=null;
+
+  const MV = {
+    // Called each game tick (60ms when unpaused)
+    tick(){
+      const m=state.movie; if(!m||m.paused||m.inKillSequence||m.inStoryEvent) return;
+      m.elapsedTicks++;
+
+      // Stamina recovery
+      m.killer.stamina=Math.min(100,m.killer.stamina+1.5);
+      // Noise decay
+      if(m.killer.gimmick.id!=='silent') m.killer.noise=Math.max(0,m.killer.noise-0.8);
+      // Shadow: decays in lit rooms
+      const killerRoom=m.location.rooms[m.killer.roomIdx];
+      if(!killerRoom.dark) m.killer.shadow=Math.max(0,m.killer.shadow-0.5);
+      else m.killer.shadow=Math.min(100,m.killer.shadow+0.3);
+
+      // Gimmick effects
+      if(m.killer.gimmick.id==='slow') m.killer.fear=Math.min(100,(m.killer.fear||0)+0.02);
+      if(m.killer.gimmick.id==='fear_aura') m.fear=Math.min(m.fear+0.05,m.fear+2);
+
+      // Passive resolve drain from Fear every 5 seconds
+      if(m.elapsedTicks % 300 === 0 && m.fear >= 40){
+        const drain = m.fear >= 60 ? 1 : 0;
+        if(drain > 0){
+          m.victims.filter(v=>v.status==='alive'||v.status==='fleeing').forEach(v=>{
+            if(v.resolve>0&&!v.traits.includes('instant_kill')){
+              v.resolve=Math.max(0,v.resolve-drain);
+              if(v.resolve===0){v.vulnerable=true;addLog(m,v.name+' is BROKEN — now vulnerable.','fear');}
+            }
+          });
+        }
+      }
+      // Jock rally bonus
+      if(m.elapsedTicks % 300 === 0){
+        const jock=m.victims.find(v=>v.id==='jock'&&v.status==='alive');
+        if(jock){
+          const adj=getAdjacentRooms(jock.roomIdx);
+          m.victims.filter(v=>v.status==='alive'&&(v.roomIdx===jock.roomIdx||adj.includes(v.roomIdx))&&v.id!=='jock').forEach(v=>{if(v.resolve<v.maxResolve)v.resolve=Math.min(v.maxResolve,v.resolve+1);});
+        }
+      }
+      // Victim AI every tick
+      tickVictimAI(m);
+
+      // Check story events
+      checkStoryEvents(m);
+
+      // Check for Final Survivor climax condition
+      if(!m.inKillSequence && !m.inStoryEvent && !m.events.climax_fired){
+        const fg = m.victims.find(v=>v.finalGirl);
+        if(fg && (fg.status==='alive'||fg.status==='hunting')){
+          const othersLeft = m.victims.filter(v=>!v.finalGirl && (v.status==='alive'||v.status==='fleeing'||v.status==='hiding')).length;
+          if(othersLeft === 0){
+            m.events.climax_fired = true;
+            m.paused = true;
+            m.inStoryEvent = true;
+            setTimeout(()=>MV.triggerClimax(fg), 400);
+          }
+        }
+      }
+
+      // Check backup arrival
+      if(m.backupArrival && m.elapsedTicks>=m.backupArrival){
+        m.backupArrival=null;
+        addLog(m,'BACKUP ARRIVES. Police flood the location. Movie ends.','bad');
+        MV.endMovie();
+        return;
+      }
+
+      // Update UI
+      _renderStatusInternal(m);
+      _renderMapInternal(m);
+
+      // Timer display
+      const s=Math.floor(m.elapsedTicks/60);
+      $('rv-time').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    },
+
+    tapRoom(idx){
+      const m=state.movie; if(!m||m.paused||m.inKillSequence||m.inStoryEvent) return;
+      const killer=m.killer;
+      const adj=getAdjacentRooms(killer.roomIdx);
+      // Allow teleport gimmick to jump anywhere
+      if(killer.gimmick.id==='teleport'){
+        MV.moveKillerTo(idx,m); return;
+      }
+      if(!adj.includes(idx)){
+        toast('NOT ADJACENT','var(--textdim)'); return;
+      }
+      MV.moveKillerTo(idx,m);
+    },
+
+    moveKillerTo(idx,m){
+      const killer=m.killer;
+      if(killer.stamina<5){toast('STAMINA EXHAUSTED','var(--textdim)');return;}
+
+      killer.roomIdx=idx;
+      const room=m.location.rooms[idx];
+
+      // Stamina cost
+      const staminaCost = killer.gimmick.id==='teleport' ? 12 : 8;
+      killer.stamina=Math.max(0,killer.stamina-staminaCost);
+
+      // Noise cost (chainsaw etc)
+      const noiseAdd = killer.gimmick.id==='silent' ? 0 : (killer.weapon.noiseAdd||0)*0.5 + 5;
+      killer.noise=Math.min(100,killer.noise+noiseAdd);
+
+      // Theme music gimmick: first room entry each movie blasts fear
+      if(killer.gimmick.id==='theme' && !m.themeUsed){
+        m.themeUsed=true; m.fear+=4;
+        addLog(m,'🎵 Da-dum. Da-dum. They can hear it.','fear');
+      }
+
+      // Phase badge
+      $('mv-phase').textContent=room.dark?'STALKING — DARK':'STALKING — LIT';
+
+      // Check for victims in new room
+      // Include fleeing victims if they are vulnerable — caught mid-flight
+      const victimsHere=m.victims.filter(v=>
+        (v.status==='alive'||v.status==='hunting'||(v.status==='fleeing'&&v.vulnerable))
+        && v.roomIdx===idx
+      );
+      if(victimsHere.length>0){
+        if(m.inKillSequence){
+          toast('SEQUENCE ALREADY ACTIVE','var(--textdim)');
+        } else {
+          MV.triggerKillSequence(victimsHere[0]);
+        }
+      }
+      _renderMapInternal(m);
+    },
+
+    togglePause(){
+      const m=state.movie; if(!m) return;
+      m.paused=!m.paused;
+      const btn=$('btn-pause');
+      if(m.paused){
+        btn.textContent='▶ RESUME'; btn.classList.add('paused');
+        $('mv-phase').textContent='⏸ PAUSED';
+      } else {
+        btn.textContent='⏸ PAUSE'; btn.classList.remove('paused');
+        $('mv-phase').textContent='STALKING';
+      }
+    },
+
+    doSabotage(){
+      const m=state.movie; if(!m||m.inKillSequence||m.inStoryEvent) return;
+      const room=m.location.rooms[m.killer.roomIdx];
+      if(!room.isUtil){toast('NO UTILITY IN THIS ROOM');return;}
+      if(room.sabotaged){toast('ALREADY SABOTAGED');return;}
+      room.sabotaged=true;
+      m.killer.stamina=Math.max(0,m.killer.stamina-10);
+      m.style+=2;
+      addLog(m,`⚡ ${room.name} sabotaged. Lights flicker.`,'style');
+      // If generator: kill lights
+      if(room.id==='generator'||room.name.includes('GENERATOR')){
+        m.location.rooms.forEach(r=>r.dark=true);
+        m.killer.shadow=Math.min(100,m.killer.shadow+25);
+        addLog(m,'Generator down. Location plunged into darkness.','story');
+        m.fear+=4;
+      }
+      _renderMapInternal(m);
+    },
+
+    doHide(){
+      const m=state.movie; if(!m||m.inKillSequence) return;
+      const room=m.location.rooms[m.killer.roomIdx];
+      m.killer.shadow=Math.min(100,m.killer.shadow+30);
+      m.killer.noise=Math.max(0,m.killer.noise-30);
+      addLog(m,'You melt into the shadows. Shadow +30, Noise -30.','info');
+      // Victims stop fleeing if noise drops low enough
+      if(m.killer.noise<20){
+        m.victims.filter(v=>v.status==='fleeing').forEach(v=>{v.status='alive';});
+        addLog(m,'Victims calm. They think you\'re gone.','good');
+        m.style+=2;
+      }
+    },
+
+    triggerKillSequence(victim){
+      const m=state.movie;
+      if(m.inKillSequence) return;
+      m.inKillSequence=true;
+      m.paused=true; // Pause map while sequence plays
+
+      const sequences=buildKillSequences(m);
+      const available=sequences.filter(s=>s.weight(victim)>0);
+      const weights=available.map(s=>s.weight(victim));
+      const total=weights.reduce((a,b)=>a+b,0);
+      let r=Math.random()*total;
+      let seq=available[available.length-1];
+      for(let i=0;i<available.length;i++){r-=weights[i];if(r<=0){seq=available[i];break;}}
+
+      // Render kill sequence modal
+      $('ks-eyebrow').textContent=seq.eyebrow;
+      $('ks-icon').textContent=seq.icon;
+      $('ks-title').textContent=seq.title;
+      const rCol={'DEAD MEAT':'#8b0000','SHAKEN':'#cc4400','STUBBORN':'#887700','FIGHTER':'#4488ff'};
+      const rEmj={'DEAD MEAT':'💀','SHAKEN':'😰','STUBBORN':'😤','FIGHTER':'💪'};
+      const rc2=rCol[victim.resolveTier]||'#666';
+      const vuln=victim.vulnerable||victim.traits.includes('instant_kill');
+      const resolveStr=vuln?'<span style="color:#ff1744;font-weight:700;">VULNERABLE — KILL NOW</span>':`<span style="color:${rc2};">${rEmj[victim.resolveTier]||''} RESOLVE ${victim.resolve}/${victim.maxResolve} — ${victim.resolveTier}</span>`;
+      $('ks-victim-tag').innerHTML=`${victim.icon} ${victim.name} — ${victim.archetypeName}<br><span style="font-size:11px;">${resolveStr}</span>`;
+      $('ks-body').textContent=typeof seq.body==='function'?seq.body(victim):seq.body;
+      const dirNote=typeof seq.dirNote==='function'?seq.dirNote():seq.dirNote;
+      const dn=$('ks-dir-note');
+      dn.textContent=dirNote?`🎬 DIRECTOR: "${dirNote}"`:''; dn.style.display=dirNote?'':'none';
+      $('ks-outcome').style.display='none';
+
+      const choicesEl=$('ks-choices'); choicesEl.innerHTML='';
+      const choices=typeof seq.choices==='function'?seq.choices(victim):seq.choices;
+      choices.forEach(c=>{
+        const btn=document.createElement('button');
+        btn.className='ks-choice';
+        btn.innerHTML=`<span class="ks-choice-label">▶ ${c.label}</span>${c.hint?`<span class="ks-choice-hint">${c.hint}</span>`:''}<span class="ks-choice-style">${c.style||''}</span>`;
+        btn.onclick=()=>{
+          choicesEl.querySelectorAll('.ks-choice').forEach(b=>b.disabled=true);
+          state.movie=c.resolve({...state.movie},victim);
+          _renderAllStatsInternal(state.movie);
+          // Show outcome then continue
+          const killed=victim.status==='dead';
+          const escaped=victim.status==='escaped';
+          const survived=!killed&&!escaped;
+
+          // doAttack already handled movement and damage
+          // Just update the map render here
+
+          const out=$('ks-outcome');
+          out.style.display='block';
+          const survivedMsg = victim.status==='hunting'
+            ? victim.name+' IS HUNTING YOU NOW'
+            : victim.name+' BREAKS FREE';
+          out.innerHTML=`<div class="ks-outcome-icon">${killed?'💀':escaped?'🏃':'😤'}</div>
+            <div class="ks-outcome-text" style="color:${killed?'var(--red2)':escaped?'var(--gold)':'var(--textdim)'}">${killed?victim.name+' ELIMINATED':escaped?victim.name+' ESCAPES':survivedMsg}</div>
+            <div class="ks-outcome-sub">${
+  killed?'Kills: '+state.movie.kills+' | Style: '+state.movie.style
+  :escaped?'They reach the exit. Sequel material.'
+  :victim.status==='hunting'?'HP: '+victim.hp+' | Resolve: '+victim.resolve+' — they are coming for you.'
+  :'HP: '+victim.hp+' | Resolve: '+victim.resolve+(victim.vulnerable?' — VULNERABLE, next attack kills.':' — find them again.')
+}</div>
+            <button class="ks-continue-btn" onclick="G.MV.closeKillSequence()">CONTINUE</button>`;
+        };
+        choicesEl.appendChild(btn);
+      });
+
+      m.lastKillSequenceTick = m.elapsedTicks;
+      $('ks-wrap').classList.add('open');
+    },
+
+    closeKillSequence(){
+      $('ks-wrap').classList.remove('open');
+      const m=state.movie;
+      m.inKillSequence=false;
+      m.paused=false;
+      _renderAllStatsInternal(m);
+      _renderMapInternal(m);
+      // Check if all victims gone
+      const remaining=m.victims.filter(v=>v.status!=='dead'&&v.status!=='escaped');
+      if(remaining.length===0){ MV.endMovie(); return; }
+      // Check story events immediately
+      checkStoryEvents(m);
+    },
+
+    triggerClimax(fg){
+      const m = state.movie;
+      // Build climax event — uses full story event modal with gold reveal styling
+      const killerName = m.killer.name;
+      const fgName = fg.name;
+      const fgHP = fg.hp;
+      const fgResolve = fg.resolve || 0;
+      const fgVulnerable = fg.vulnerable || fgResolve <= 0;
+
+      // Determine available outcomes based on state
+      const choices = [];
+
+      // Always available: full confrontation
+      choices.push({
+        label: 'THE CONFRONTATION — face her directly',
+        hint: fgVulnerable ? 'She is vulnerable. This ends here.' : 'Risky. She is still fighting.',
+        resolve: m => {
+          if(fgVulnerable || Math.random() > 0.4){
+            fg.status='dead'; m.kills++;
+            const room=m.location.rooms[fg.roomIdx||0]; if(room)room.hasBody=true;
+            bloodFlash();
+            addLog(m,'💀 '+fgName+' — the final confrontation. The movie ends.','kill');
+            m.ending='kill'; m.endingLabel='THE PERFECT ENDING';
+            m.endingDesc=fgName+' is gone. The location falls silent. Roll credits.';
+          } else {
+            // She fights back — you take damage, she escapes
+            fg.status='escaped'; m.escaped++;
+            m.killer.killerHp = Math.max(0, (m.killer.killerHp||100)-30);
+            addLog(m,fgName+' FIGHTS BACK. She escapes. You are wounded.','bad');
+            m.ending='survivor'; m.endingLabel='SHE GOT AWAY';
+            m.endingDesc='She reaches the road. Lights from a passing car. She collapses, breathing. Roll credits.  She will be back. And she will be ready.';
+          }
+          MV.endMovie();
+          return m;
+        }
+      });
+
+      // Sequel hook — let her escape deliberately
+      choices.push({
+        label: 'THE SEQUEL HOOK — let her go. For now.',
+        hint: '+50 Box Office. She escapes. You will meet again.',
+        resolve: m => {
+          fg.status='escaped'; m.escaped++;
+          m.sequelHooked=true;
+          m.ending='hook'; m.endingLabel='TO BE CONTINUED...';
+          m.endingDesc='You step back into the darkness. She runs. She does not look back.  She should look back.';
+          addLog(m,'You let her go. The audience knows you will meet again.','style');
+          m.style += 6;
+          MV.endMovie();
+          return m;
+        }
+      });
+
+      // Psychological ending — break her completely without killing
+      if(fgResolve <= 1 || fgVulnerable){
+        choices.push({
+          label: 'THE BREAKDOWN — she is already broken',
+          hint: 'High style. She survives but is destroyed.',
+          resolve: m => {
+            fg.status='escaped'; m.escaped++;
+            m.style += 8; m.fear += 6;
+            m.ending='breakdown'; m.endingLabel='PSYCHOLOGICAL HORROR';
+            m.endingDesc='She escapes. But something went with you when you vanished.  The sequel will not feature a Final Girl. It will feature a victim.';
+            addLog(m,'She escapes. But what she saw will never leave her.','fear');
+            MV.endMovie();
+            return m;
+          }
+        });
+      }
+
+      // Ambiguous ending — vanish before the kill
+      choices.push({
+        label: 'THE VANISHING — disappear at the last moment',
+        hint: 'Mysterious. Highest style. She never knows if it is over.',
+        resolve: m => {
+          m.style += 10; m.fear += 8;
+          m.ending='vanish'; m.endingLabel='UNRESOLVED';
+          m.endingDesc='You were there. Then you were not.  She waits. The camera holds on her face for thirty seconds.  Cut to black.';
+          addLog(m,'You vanish. The most terrifying thing you have ever done.','style');
+          MV.endMovie();
+          return m;
+        }
+      });
+
+      // Render as a special climax modal (gold colour scheme, full reveal treatment)
+      $('se-eyebrow').textContent = 'FINAL ACT';
+      $('se-icon').textContent = fg.icon;
+      $('se-title').textContent = 'ALONE AT LAST';
+      const triggerEl = $('se-trigger');
+      triggerEl.textContent = fgName+' is the last one standing. HP: '+fgHP+' | Resolve: '+fgResolve+(fgVulnerable?' — VULNERABLE':'')+'  ·  Everyone else is gone.';
+      triggerEl.style.display='';
+            $('se-body').textContent = `The location is silent. ${fgName} is the last one. Every cast member is gone. Just the two of you. This is the moment the audience paid for. How does your movie end?`;       const ch=$('se-choices'); ch.innerHTML='';       choices.forEach(c=>{         const btn=document.createElement('button');         btn.className='se-choice';         btn.innerHTML=`<span class="se-choice-label">▶ ${c.label}</span>${c.hint?`<span class="se-choice-hint">${c.hint}</span>`:''}`;         btn.onclick=()=>{           state.movie=c.resolve({...state.movie});           $('se-wrap').classList.remove('open');           $('se-modal').classList.remove('reveal-mode');         };         ch.appendChild(btn);       });       $('se-modal').classList.add('reveal-mode');       $('se-wrap').classList.add('open');     },      endMovie(){
+      if(_tickInterval){ clearInterval(_tickInterval); _tickInterval=null; }
+      const m=state.movie;
+      state.movieCount++;
+      state.totalKills+=m.kills;
+
+      // Box office
+      let box=m.kills*15+m.style*2+m.fear;
+      const dead=m.victims.filter(v=>v.status==='dead');
+      box+=dead.length*10;
+      if(m.kills>=5) box+=30;
+      if(m.sequelHooked) box+=40;
+      // Climax ending bonuses
+      if(m.ending==='kill')      box+=50;
+      if(m.ending==='hook')      box+=50;
+      if(m.ending==='vanish')    box+=60;
+      if(m.ending==='breakdown') box+=40;
+      if(m.ending==='survivor')  box+=10;
+      if(state.perksOwned.includes('fan_fave')) box=Math.floor(box*1.25);
+      box=Math.max(10,box);
+      m.boxOffice=box;
+      state.totalBoxOffice+=box;
+
+      const review=genReview(m);
+      state.lastReview=review;
+
+      renderResult(m,box,review);
+      SS('result');
+    },
+  };
+
+  const STORY_EVENT_COOLDOWN = 300; // 5 seconds at 60ms ticks
+  const STORY_EVENT_FIRST_DELAY = 120; // 2 seconds grace period at movie start
+
+  function checkStoryEvents(m){
+    // Don't fire events during grace period or cooldown
+    if(m.elapsedTicks < STORY_EVENT_FIRST_DELAY) return;
+    if(m.lastStoryEventTick && (m.elapsedTicks - m.lastStoryEventTick) < STORY_EVENT_COOLDOWN) return;
+
+    const se=buildStoryEvents(m);
+    for(const ev of se){
+      const key=ev.id;
+      if(m.events[key]&&ev.once) continue;
+      if(!ev.trigger(m)) continue;
+      // Fire it
+      if(ev.once) m.events[key]=true;
+      m.lastStoryEventTick = m.elapsedTicks;
+      m.inStoryEvent=true; m.paused=true;
+      if(ev.mapEffect) ev.mapEffect(m);
+
+      $('se-eyebrow').textContent=ev.eyebrow;
+      $('se-icon').textContent=ev.icon;
+      $('se-title').textContent=ev.title;
+      // Show trigger reason prominently
+      const triggerText = ev.triggerReason ? ev.triggerReason(m) : '';
+      const triggerEl = $('se-trigger');
+      if(triggerEl){ triggerEl.textContent = triggerText; triggerEl.style.display = triggerText ? '' : 'none'; }
+      // Dynamic body — final girl reveal uses the chosen victim's details
+      let evBody = ev.body;
+      if(ev.id === 'final_girl_reveal' && m.revealedFinalGirl){
+        const fg = m.revealedFinalGirl;
+        const lines = [
+          `${fg.icon}  ${fg.name}`,
+          `${fg.archetypeName}`,
+          ``,
+          `The camera finds them in the chaos. They are breathing hard. Their friends are dead.`,
+          `Something has changed behind their eyes.`,
+          ``,
+          `This is no longer a victim. This is a protagonist.`,
+          ``,
+          `HP surges to ${fg.hp}. Speed increases. They will not go quietly.`,
+          `They are now aware of you. The dynamic has permanently shifted.`,
+        ];
+        evBody = lines.join('\n');
+        // Also flash the map
+        if(m.finalGirlRevealFlash !== undefined){
+          setTimeout(()=>{ m.finalGirlRevealFlash=undefined; }, 3000);
+        }
+      }
+      $('se-body').textContent=evBody;
+      const ch=$('se-choices'); ch.innerHTML='';
+      ev.choices.forEach(c=>{
+        const btn=document.createElement('button');
+        btn.className='se-choice';
+        btn.innerHTML=`<span class="se-choice-label">▶ ${c.label}</span>${c.hint?`<span class="se-choice-hint">${c.hint}</span>`:''}`;
+        btn.onclick=()=>{
+          state.movie=c.resolve({...state.movie});
+          $('se-wrap').classList.remove('open');
+          $('se-modal').classList.remove('reveal-mode');
+          state.movie.inStoryEvent=false;
+          state.movie.paused=false;
+          _renderAllStatsInternal(state.movie);
+          _renderMapInternal(state.movie);
+        };
+        ch.appendChild(btn);
+      });
+      const seModal = $('se-modal');
+      if(ev.id === 'final_girl_reveal'){
+        seModal.classList.add('reveal-mode');
+        $('se-icon').textContent = m.revealedFinalGirl ? m.revealedFinalGirl.icon : '🎬';
+      } else {
+        seModal.classList.remove('reveal-mode');
+      }
+      $('se-wrap').classList.add('open');
+      break; // One event at a time
+    }
+  }
+
+  function startMovie(){
+    if(_tickInterval) clearInterval(_tickInterval);
+    const location={...pick(LOCATIONS)};
+    location.rooms=location.rooms.map(r=>({...r}));
+
+    const pool=[...VICTIM_TEMPLATES].sort(()=>Math.random()-0.5);
+    const count=7+Math.floor(Math.random()*3);
+    const selected=pool.slice(0,count);
+
+    // Nobody is the final girl yet — that is determined mid-movie
+    const victims=selected.map((vt,i)=>({
+      ...vt, status:'alive', hp:vt.hp, moveTimer:0,
+      roomIdx: Math.floor(Math.random()*(MAP_COLS*MAP_ROWS)),
+      alertedOf:[], finalGirl:false,
+      resolve: vt.resolveVal||3, maxResolve: vt.resolveVal||3,
+      vulnerable: !!(vt.traits&&vt.traits.includes('instant_kill')),
+      sceneDone:false,
+    }));
+
+    const seq=state.movieCount>0;
+    let title=state.killer.name;
+    if(seq){ title+=` ${pick(SEQUEL_TITLES[Math.min(state.movieCount-1,SEQUEL_TITLES.length-1)])}`; }
+
+    state.movie={
+      title, location, victims,
+      killer:{
+        ...state.killer,
+        roomIdx:(()=>{
+          // Pick a starting room not occupied by any victim
+          const occupied = new Set(victims.map(v=>v.roomIdx));
+          const candidates = Array.from({length:MAP_COLS*MAP_ROWS},(_,i)=>i).filter(i=>!occupied.has(i));
+          return candidates.length ? candidates[Math.floor(Math.random()*candidates.length)] : 0;
+        })(), stamina:100, shadow:80, noise:0,
+        killerHp:100, fear:0,
+      },
+      kills:0, escaped:0, style:0, fear:0,
+      elapsedTicks:0, paused:false,
+      inKillSequence:false, inStoryEvent:false,
+      killFeed:[], sequelHooked:false, themeUsed:false,
+      events:{}, backupArrival:null,
+      logs:[],
+      perksOwned:[...state.perksOwned],
+    };
+
+    // Show cast screen — delay render so layout is complete and clientWidth is valid
+    SS('cast');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      renderCastScreen(state.movie);
+    }));
+    // NOTE: initMap and tick are started by startMovieFromCast when player hits ROLL CAMERA
+  }
+
+  // ── LOG ──────────────────────────────────────────────────────
+  function addLog(m,text,type='info'){
+    const t=Math.floor(m.elapsedTicks/60);
+    m.logs.unshift({t,text,type});
+    if(m.logs.length>80) m.logs.pop();
+    renderLog(m);
+  }
+  // expose addLog globally for doKill
+
+  function renderLog(m){
+    const el=$('event-log'); if(!el) return;
+    el.innerHTML=m.logs.slice(0,30).map(e=>{
+      const s=e.t%60, min=Math.floor(e.t/60);
+      return `<div class="log-entry"><span class="log-time">${min}:${String(s).padStart(2,'0')}</span><span class="log-text ${e.type}">${e.text}</span></div>`;
+    }).join('');
+  }
+
+  function _renderStatusInternal(m){
+    const k=m.killer;
+    $('bar-stamina').style.width=k.stamina+'%';
+    $('bar-shadow').style.width=k.shadow+'%';
+    $('bar-noise').style.width=k.noise+'%';
+    const noisy=k.noise>70;
+    $('rv-time-badge').classList.toggle('danger',!!m.backupArrival);
+  }
+
+  function _renderAllStatsInternal(m){
+    $('rv-kills').textContent=m.kills;
+    $('rv-style').textContent=m.style;
+    $('rv-fear').textContent=m.fear;
+    _renderStatusInternal(m);
+    renderLog(m);
+    // Render victim strip with resolve bars
+    const vi=$('victim-icons');
+    if(vi){
+      vi.innerHTML=m.victims.map(v=>{
+        const vuln=v.vulnerable||v.traits.includes('instant_kill');
+        const rPct=v.maxResolve>0?v.resolve/v.maxResolve:0;
+        const rCol=vuln?'#ff1744':rPct>0.6?'#4488ff':rPct>0.3?'#ffaa00':'#ff4400';
+        const vulnGlow = vuln && v.status!=='dead' && v.status!=='escaped'
+          ? 'filter:drop-shadow(0 0 3px #ff1744);animation:targeted .8s ease-in-out infinite;' : '';
+        return `<div class="victim-token ${v.status}">
+          <span class="vi" style="${vulnGlow}">${v.icon}</span>
+          <div style="width:26px;height:3px;background:#1a0018;margin:1px auto 0;"><div style="height:100%;width:${vuln?100:Math.round(rPct*100)}%;background:${rCol};"></div></div>
+          <span class="vn" style="${vuln&&v.status!=='dead'?'color:var(--red3);':''}">${v.name}</span></div>`;
+      }).join('');
+    }
+  }
+
+  // ── RESULT ───────────────────────────────────────────────────
+  function genReview(m){
+    const box=m.boxOffice||0;
+    const sources=['VHS Digest Weekly','Slash & Burn Monthly','Horror Hotel Gazette','Midnight Marquee','The Final Girl Blog','Chainsaw Quarterly','Blood on the Lens','Scream Scene Magazine'];
+    const goodR=["A masterclass in sustained dread. The killer's physicality is genuinely unsettling. The body count is commendable. The final act is harrowing. This franchise has legs. ****",
+      "In the tradition of Carpenter and Craven, this entry understands that the best horror is about what you do not show. The slow-burn pays dividends. Recommended. ****",
+      "Self-aware without being smug. The killer has a coherent aesthetic philosophy. The MPAA hated it. Highly recommended. ****½"];
+    const midR=["Competent but unspectacular. The kills land when they need to. The final girl subplot adds texture. Not the franchise's strongest entry, but respectable. ***",
+      "Flashes of genuine menace between stretches of genre mechanics. The third act has a standout setpiece. Not a classic, not a disaster. ***"];
+    const badR=["A franchise in visible crisis. The setpieces land with a thud. The final girl deserved a better movie. *½",
+      "Too much lurking, not enough killing. A slasher that is afraid of its own premise. The killer spends so much time establishing dread they forget to generate any. **"];
+    let reviews,stars;
+    if(box>=150){reviews=goodR;stars='★★★★';}
+    else if(box>=80){reviews=midR;stars='★★★';}
+    else{reviews=badR;stars='★★';}
+    return {text:pick(reviews),stars,source:pick(sources),title:`${m.title} — REVIEWED`};
+  }
+
+  function renderResult(m,box,review){
+    const wrap=$('result-wrap');
+    const dead=m.victims.filter(v=>v.status==='dead');
+    const esc=m.victims.filter(v=>v.status==='escaped');
+    const fg=m.victims.find(v=>v.finalGirl);
+    const posters=['🎃','💀','🩸','🪓','🔪','🎭','👻'];
+
+    // Ending type banner
+    const endingBanners = {
+      kill:       {label:'ELIMINATED',      col:'var(--red2)',    icon:'💀'},
+      survivor:   {label:'SHE GOT AWAY',    col:'var(--gold)',    icon:'🏃'},
+      hook:       {label:'TO BE CONTINUED', col:'var(--gold2)',   icon:'🪝'},
+      breakdown:  {label:'PSYCHOLOGICAL',   col:'#cc99ff',        icon:'🧠'},
+      vanish:     {label:'UNRESOLVED',      col:'var(--cyan)',    icon:'👁'},
+      default:    {label:'THE END',         col:'var(--textdim)', icon:'🎬'},
+    };
+    const eb = endingBanners[m.ending] || endingBanners.default;
+
+    wrap.innerHTML=`
+      ${m.ending ? `<div style="background:${eb.col}22;border:2px solid ${eb.col}55;padding:10px 16px;text-align:center;margin-bottom:10px;"><div style="font-size:22px;margin-bottom:2px;">${eb.icon}</div><div style="font-weight:700;font-size:13px;color:${eb.col};letter-spacing:4px;">${eb.label}</div>${m.endingLabel?`<div style="font-size:11px;color:var(--textdim);margin-top:2px;">${m.endingLabel}</div>`:''}</div>` : ''}
+      ${m.endingDesc ? `<div style="font-size:13px;color:var(--textdim);font-style:italic;text-align:center;margin-bottom:10px;line-height:1.7;padding:0 8px;">${m.endingDesc}</div>` : ''}
+      <div class="result-movie-title">${m.title}</div>
+      <div class="result-tagline">"${m.location.sub}"</div>
+      <div class="result-poster">${pick(posters)}</div>
+      <div class="result-score-box">
+        <div class="result-score-label">BOX OFFICE</div>
+        <div class="result-score-val">${box}</div>
+        <div class="result-score-sub">LIFETIME TOTAL: ${state.totalBoxOffice}</div>
+      </div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-label">KILLS</div><div class="result-stat-value">🩸 ${m.kills}</div></div>
+        <div class="result-stat"><div class="result-stat-label">STYLE</div><div class="result-stat-value">⭐ ${m.style}</div></div>
+        <div class="result-stat"><div class="result-stat-label">FEAR</div><div class="result-stat-value">😱 ${m.fear}</div></div>
+        <div class="result-stat"><div class="result-stat-label">ESCAPED</div><div class="result-stat-value">🏃 ${esc.length}</div></div>
+      </div>
+      ${fg?`<div class="result-stat" style="text-align:center;padding:12px;background:var(--panel);border:1px solid var(--border);margin-bottom:12px;"><div class="result-stat-label" style="margin-bottom:4px;">FINAL GIRL STATUS</div><div style="font-size:18px;color:${fg.status==='dead'?'var(--red2)':fg.status==='escaped'?'var(--green2)':'var(--gold2)'};">${fg.icon} ${fg.name}: ${fg.status==='dead'?'ELIMINATED 🩸':fg.status==='escaped'?'ESCAPED — SEQUEL GUARANTEED 💨':'SURVIVED 😤'}</div></div>`:''}
+      ${m.sequelHooked?`<div style="background:rgba(212,160,23,.1);border:2px solid var(--gold);padding:12px;text-align:center;margin-bottom:12px;"><div style="font-family:'Oswald',sans-serif;font-size:18px;color:var(--gold2);">🪝 SEQUEL HOOK DEPLOYED</div><div style="font-size:12px;color:var(--textdim);margin-top:4px;">+40 Box Office bonus applied.</div></div>`:''}
+      <div class="result-review"><div class="result-review-head">${review.stars} ${review.title}</div><div class="result-review-text">"${review.text}"</div><div class="result-review-sig">— ${review.source}</div></div>
+      <button class="btn btn-gold" onclick="G.goHub()" style="margin-bottom:8px;">🎬 BACK TO FRANCHISE</button>
+      <button class="btn btn-dim" onclick="G.startMovie()" style="margin-bottom:30px;">▶ NEXT MOVIE NOW</button>`;
+  }
+
+  // Wire up global render functions to real implementations
+  renderAllStats = _renderAllStatsInternal;
+  renderStatus   = _renderStatusInternal;
+  // renderMap and addLog are already globally scoped
+
+  function startMovieFromCast(){
+    const m=state.movie;
+    SS('movie');
+    $('mv-title').textContent=m.title;
+    $('mv-phase').textContent='STALKING';
+    _renderAllStatsInternal(m);
+    populateKillerIdBar(m.killer);
+    setTimeout(()=>{
+      initMap();
+      _renderMapInternal(m);
+      addLog(m,'Filming begins. Location: '+m.location.name+'.','story');
+      addLog(m,m.victims.length+' victims on location. Break their RESOLVE before you can kill.','warn');
+      _tickInterval=setInterval(()=>MV.tick(),60);
+    },100);
+  }
+  return {startGame,goHub,startFirstMovie,startMovie,startMovieFromCast,buyPerk,showHelp,CR,MV};
+})();
+
+// Global shims — doKill and buildKillSequences call these across scope boundaries
+// Global render stubs — G closure overwrites these with real implementations on init
+
+// ═══════════════════════════════════════════════════════════════
+// KILLER INFO PANEL — global so startMovie can call it
+// ═══════════════════════════════════════════════════════════════
+function toggleKillerInfo(){
+  const p=$('killer-info-panel');
+  const btn=document.querySelector('#killer-id-bar button');
+  const open=p.style.display==='none';
+  p.style.display=open?'block':'none';
+  if(btn) btn.textContent=open?'▲ HIDE':'▼ STATS';
+}
+
+function populateKillerIdBar(killer){
+  const arc=killer.archetype, wpn=killer.weapon, gmk=killer.gimmick;
+  if(!arc) return;
+  $('kib-icon').textContent=arc.icon||'🎭';
+  $('kib-archetype').textContent=arc.name;
+  $('kib-weapon').textContent=wpn.icon+' '+wpn.name;
+  $('kib-gimmick').textContent=gmk.icon+' '+gmk.name;
+
+  const gmkEffects={
+    teleport:'MAP: Jump to ANY room, ignoring adjacency',
+    unkill:  'MAP: Survive one lethal outcome per movie',
+    silent:  'MAP: Moving never raises Noise',
+    slow:    'MAP: Each tick passively builds Fear in nearby rooms',
+    theme:   'MAP: First room entry fires a +4 Fear burst',
+    copycat:'SEQUENCE: +3 Style when choice exploits victim trope',
+  };
+  const arcPassives={
+    masked:  'High stealth → victims rarely react until you are adjacent',
+    dream:   'High fear stat → each kill generates extra Fear',
+    woods:   'High power → kill rolls get a flat success bonus',
+    slick:   'High speed → stamina costs reduced on movement',
+  };
+
+  // Stat bars
+  const stats=arc.stats||{};
+  const statHTML=Object.entries(stats).map(([k,v])=>{
+    const pct=(v/10)*100;
+    const col=k==='stealth'?'#9966cc':k==='power'?'var(--red3)':k==='fear'?'var(--gold2)':'var(--green2)';
+    return `<div style="margin-bottom:5px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+        <span style="font-size:10px;color:var(--textdim);letter-spacing:1px;">${k.toUpperCase()}</span>
+        <span style="font-size:11px;color:${col};">${v}/10</span>
+      </div>
+      <div style="height:4px;background:var(--border);"><div style="height:100%;width:${pct}%;background:${col};"></div></div>
+    </div>`;
+  }).join('');
+
+  // Weapon effects table
+  const wpnRows=[];
+  if(wpn.killBonus) wpnRows.push(['Kill chance',`+${wpn.killBonus*6}%`,'var(--red3)']);
+  if(wpn.styleBonus) wpnRows.push(['Style/kill',`+${wpn.styleBonus}`,'var(--gold2)']);
+  if(wpn.fearBonus)  wpnRows.push(['Fear/kill', `+${wpn.fearBonus}`,'var(--gold)']);
+  wpnRows.push(['Noise/move', wpn.noiseAdd>0?`+${wpn.noiseAdd}`:'None', wpn.noiseAdd>0?'var(--red2)':'var(--green2)']);
+  const wpnHTML=wpnRows.map(([k,v,c])=>`
+    <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:11px;color:var(--textdim);">${k}</span>
+      <span style="font-size:11px;color:${c};font-weight:600;">${v}</span>
+    </div>`).join('');
+
+  $('kip-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+      <div>
+        <div style="font-family:'Oswald',sans-serif;font-size:12px;color:var(--red2);margin-bottom:6px;letter-spacing:1px;">${arc.icon} ARCHETYPE STATS</div>
+        ${statHTML}
+        <div style="font-size:10px;color:var(--textdim);margin-top:6px;line-height:1.6;border-left:2px solid var(--red);padding-left:6px;">${arcPassives[arc.id]||''}</div>
+      </div>
+      <div>
+        <div style="font-family:'Oswald',sans-serif;font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:1px;">${wpn.icon} WEAPON EFFECTS</div>
+        ${wpnHTML}
+        <div style="margin-top:10px;">
+          <div style="font-family:'Oswald',sans-serif;font-size:12px;color:#9966cc;margin-bottom:4px;letter-spacing:1px;">${gmk.icon} GIMMICK</div>
+          <div style="font-size:10px;color:var(--textdim);line-height:1.6;border-left:2px solid #9966cc;padding-left:6px;">${gmkEffects[gmk.id]||gmk.desc}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+var renderAllStats = function(m){};
+var renderStatus   = function(m){};
+// addLog wired via window._addLog (set inside G)
+function addLog(m,text,type){ if(window._addLog) window._addLog(m,text,type); }
+
+</script>
+</body>
+</html>
